@@ -326,3 +326,299 @@ html[data-theme="dark"] .flight-group.piggy .fc-week { color:var(--ink-2); }
   right:calc(env(safe-area-inset-right, 0px) + 14px);
   width:44px; height:44px; border:0; border-radius:50%; color:white; background:#334554; font-size:28px;
 }
+
+.hours,.week{flex:1;min-width:0;font-variant-numeric:tabular-nums}
+.week summary{display:flex;align-items:center;gap:9px;list-style:none;cursor:pointer;min-height:24px}
+.week summary::-webkit-details-marker{display:none}
+.week summary span{white-space:nowrap;color:var(--gold-2);font-weight:600}
+.week summary b{font-weight:500;overflow-wrap:anywhere}
+.week summary:after{content:"";flex:none;width:6px;height:6px;margin:-3px 3px 0 auto;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.week[open] summary:after{transform:rotate(225deg)}
+.schedule{margin:13px 0 2px -54px;display:grid;gap:6px}
+.schedule>div{display:flex;justify-content:space-between;gap:10px;padding:11px 13px;background:color-mix(in srgb,var(--gold) 10%,var(--paper));border-radius:11px;align-items:center}
+.schedule>div span:first-child{white-space:nowrap}
+.schedule>div span:last-child{text-align:right;overflow-wrap:anywhere}
+.schedule [aria-current]{color:var(--gold-2);box-shadow:inset 0 0 0 1px var(--gold);font-weight:600}
+.schedule [aria-current] span:first-child:after{content:'今天';margin-left:9px;font-size:12px}
+.local-guide{margin:24px 0 0;border-top:1px solid var(--paper-line);padding-top:18px;color:var(--paper-ink)}
+.local-guide h3{font-size:18px;margin:0 0 10px}
+.local-guide p{font-size:15px;line-height:1.95;color:var(--paper-ink-2);margin:0;text-align:justify}
+.local-guide dl,.local-guide dd{margin:0}
+.local-guide dl>div{display:flex;justify-content:space-between;gap:12px;padding:12px 0}
+.local-guide dl>div+div{border-top:1px solid var(--paper-line)}
+.local-guide dt{font-weight:600;overflow-wrap:anywhere}
+.local-guide small{display:block;font-size:13px;color:var(--paper-ink-2);margin-top:4px;font-weight:400}
+.local-guide dd{white-space:nowrap;font-weight:600;color:var(--gold-2);font-variant-numeric:tabular-nums}
+
+
+/* 紧凑悬浮底栏：由系统提供安全区域高度。 */
+.tabbar {
+  bottom:calc(10px + var(--safe-bottom));
+  width:calc(100% - 60px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  max-width:340px;
+  height:56px;
+  padding:5px;
+  gap:3px;
+  border-radius:30px;
+  border-color:var(--hair);
+  background:color-mix(in srgb,var(--card) 88%,transparent);
+  box-shadow:0 5px 18px #10263926;
+}
+.tab { flex-direction:row; gap:6px; min-width:0; min-height:44px; border-radius:24px; }
+.tab.active { background:var(--gold-2); color:var(--paper); }
+.tab .ic,.tab .ic svg { width:19px; height:19px; }
+.tab .lb { font-size:13px; white-space:nowrap; }
+#app:not(.is-detail) { padding-bottom:calc(88px + var(--safe-bottom)); }
+@media(max-width:340px) {
+  .tabbar { width:calc(100% - 32px); }
+  .tab { gap:4px; }
+}
+
+/* 餐饮城市与分类。分类可横向滑动，当前项始终完整可见。 */
+.food-filters { padding:7px 0 0; border-radius:18px; }
+.food-filters .city-tabs { background:var(--bg); }
+.food-filters .city-tab.active { color:var(--paper); background:var(--gold-2); }
+.food-filters .cats {
+  display:flex;
+  position:relative;
+  padding:9px 10px 10px;
+  gap:7px;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  scroll-padding-inline:10px;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.food-filters .cats::-webkit-scrollbar { display:none; }
+.food-filters .cat-pill { flex:0 0 auto; min-height:44px; border-radius:24px; padding:9px 14px; }
+.food-filters .cat-pill.active { font-weight:650; }
+
+/* 每日行程大图日记。交通段采用紧凑的行间连接。 */
+.timeline { padding:10px 18px 28px; }
+.timeline .tl-item { padding:0 0 9px; }
+.timeline .tl-item::before { display:none; }
+.journal-card {
+  width:100%;
+  display:block;
+  position:relative;
+  padding:0;
+  border-radius:16px;
+  overflow:hidden;
+  text-align:left;
+  background:var(--card);
+}
+.journal-photo { min-height:148px; height:clamp(148px,40vw,168px); }
+.journal-image { display:block; width:100%; height:100%; object-fit:cover; }
+.journal-copy {
+  display:flex;
+  align-items:flex-end;
+  gap:11px;
+  padding:14px 16px;
+  width:100%;
+}
+.journal-photo .journal-copy {
+  position:absolute;
+  inset:0;
+  padding-top:52px;
+  color:#fff;
+  background:linear-gradient(180deg,transparent 23%,#07182522 42%,#081827d9 79%,#081827f0 100%);
+}
+.journal-number { font-size:13px; color:var(--gold-2); font-variant-numeric:tabular-nums; }
+.journal-photo .journal-number { color:#c4dcf0; }
+.journal-label { flex:1; min-width:0; display:block; }
+.journal-label strong { display:block; font-size:17px; line-height:1.35; overflow-wrap:anywhere; }
+.journal-meta { display:block; margin-top:4px; font-size:12px; color:var(--ink-2); }
+.journal-photo .journal-meta { color:#dcebf8; }
+.journal-arrow { font-size:19px; line-height:1; color:var(--gold-2); align-self:center; margin-left:auto; }
+.journal-photo .journal-arrow { color:#f3f7fc; align-self:flex-end; margin-bottom:3px; }
+.journal-transit { border-radius:0; background:transparent; border-bottom:1px solid var(--hair); }
+.journal-transit .journal-copy { padding:10px 2px 12px; align-items:center; }
+.journal-transit .journal-label strong { font-size:15px; }
+.journal-transit .journal-number { font-size:20px; }
+.journal-text { border:1px solid var(--hair); }
+
+/* 航班登机牌样式。旅客由侧边色条标识。 */
+.flight-group.mine .flight-card,.flight-group.piggy .flight-card,
+html[data-theme="dark"] .flight-group.mine .flight-card,
+html[data-theme="dark"] .flight-group.piggy .flight-card {
+  background:var(--card); border-top:0; border-right:0; border-bottom:0;
+  padding:17px 18px;
+}
+.flight-card .fc-header { border-bottom:1px dashed var(--ink-3); padding-bottom:12px; }
+.flight-card .fc-number { font-size:18px; font-variant-numeric:tabular-nums; }
+.ticket-who,.ticket-date { color:var(--ink-2); font-size:12px; white-space:nowrap; }
+.flight-card .fc-times { margin:13px 0 2px; }
+.flight-card .fc-mid .line { width:36px; }
+
+/* 附近美食与详情页费用、营业信息保持同一色彩系统。 */
+.nearby-food { margin:18px 0 0; border-top:1px solid var(--paper-line); padding:15px 0 0; color:var(--paper-ink); }
+.nearby-heading { display:flex; align-items:baseline; gap:10px; justify-content:space-between; }
+.nearby-heading h3 { margin:0; font-size:18px; line-height:1.4; }
+.nearby-heading small { color:var(--paper-ink-2); font-size:12px; }
+.nearby-group { margin-top:13px; }
+.nearby-group + .nearby-group { margin-top:17px; }
+.nearby-group h4 { color:var(--gold-2); margin:0 0 8px; font-size:13px; font-weight:650; }
+.nearby-card {
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  padding:9px 10px; min-height:70px; border-radius:14px;
+  background:color-mix(in srgb,var(--paper) 90%,var(--gold)); border:1px solid var(--paper-line);
+}
+.nearby-card + .nearby-card { margin-top:7px; }
+.nearby-card .nearby-image { width:56px; height:54px; border-radius:9px; flex:none; object-fit:cover; }
+.nearby-text { min-width:0; flex:1; }
+.nearby-text strong { display:block; font-size:14px; font-weight:650; overflow-wrap:anywhere; }
+.nearby-text small { display:block; color:var(--paper-ink-2); font-size:12px; margin-top:3px; }
+.nearby-distance { color:var(--gold-2); font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.nearby-chevron { color:var(--paper-ink-2); flex:none; font-size:17px; }
+@media(max-width:360px) {
+  .nearby-card { gap:7px; padding-inline:8px; }
+  .nearby-card .nearby-image { width:48px; height:48px; }
+  .nearby-distance { font-size:11px; }
+}
+
+/* 紧邻地点标题的官网入口。视觉按钮较小，点击区域保留 44px。 */
+.detail-title-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:9px}
+.detail-title-row .d-title{min-width:0;overflow-wrap:anywhere}
+.official-link{display:grid;place-items:center;min-height:44px;min-width:44px;align-self:start;margin-top:-4px;text-decoration:none;color:var(--gold-2)}
+.official-link>span{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:12px;font-weight:650;line-height:1.3;border-radius:14px;min-height:27px;padding:4px 7px}
+.official-link>span{background:color-mix(in srgb,var(--gold) 10%,var(--paper));border:1px solid var(--gold-line)}
+.official-link:focus-visible{outline:2px solid var(--gold);border-radius:9px;outline-offset:2px}
+
+/* 营业与推荐采用一致的左侧标签、右侧信息和分隔线。 */
+.detail-paper .menu-inline{align-items:flex-start}
+.menu-inline .k{padding-top:4px}
+.menu-inline-list{flex:1;min-width:0}
+.menu-inline-item{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 0}
+.menu-inline-item:first-child{padding-top:3px}
+.menu-inline-item:last-child{padding-bottom:3px}
+.menu-inline-item+.menu-inline-item{border-top:1px solid var(--paper-line)}
+.menu-inline-name{min-width:0;flex:1}
+.menu-inline-name strong{display:block;color:var(--paper-ink);font-size:14px;font-weight:650;overflow-wrap:anywhere;line-height:1.45}
+.menu-inline-name small{display:block;font-size:12px;line-height:1.5;color:var(--paper-ink-2);overflow-wrap:anywhere;margin-top:3px}
+.menu-inline-price{color:var(--gold-2);font-size:14px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* 通勤票卡与大图景点使用同样的宽度、16px 圆角和 9px 项间距。 */
+.transit-ticket{border:1px solid var(--hair);background:var(--card);padding:0;color:var(--ink)}
+.ticket-top{display:flex;align-items:center;gap:9px;min-height:43px;padding:11px 15px 9px;position:relative}
+.ticket-mode{display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;min-height:26px;border-radius:9px;background:var(--bg-2);color:var(--gold-2);font-size:12px;font-weight:650;white-space:nowrap;flex:none}
+.ticket-time{flex:1;text-align:right;min-width:0;font-size:12px;color:var(--ink-2);line-height:1.45;overflow-wrap:anywhere}
+.ticket-chevron{font-size:19px;line-height:1;color:var(--gold-2);flex:none}
+.ticket-route{display:flex;align-items:center;gap:7px;margin:0 15px;padding:12px 0 14px;border-top:1px dashed var(--gold-line)}
+.ticket-point{flex:1;min-width:0;line-height:1.45;font-size:16px;font-weight:650;overflow-wrap:anywhere;text-align:left}
+.ticket-point:last-child{text-align:right}
+.ticket-route-arrow{color:var(--gold-2);flex:none;font-size:16px;font-weight:500}
+.ticket-route .ticket-point:only-child{text-align:left}
+.multi-stop .ticket-point{text-align:center;font-size:14px}
+.multi-stop .ticket-point:first-child{text-align:left}
+.multi-stop .ticket-point:last-child{text-align:right}
+.multi-stop .ticket-route-arrow{font-size:13px}
+.transit-ticket{background:color-mix(in srgb,var(--card) 88%,var(--gold) 12%);border-color:var(--gold-line)}
+.transit-ticket .ticket-mode{background:color-mix(in srgb,var(--gold) 19%,var(--card));border:1px solid var(--gold-line)}
+@media(max-width:360px){
+.detail-title-row{gap:6px}
+.detail-title-row .d-title{font-size:25px}
+.ticket-top{padding-inline:12px}
+.ticket-route{margin-inline:12px;gap:5px}
+.ticket-point{font-size:15px}
+.multi-stop .ticket-point{font-size:13px}
+.menu-inline-item{gap:6px}
+}
+
+/* 三个栏目各自选取仓库中真实的主题照片。 */
+.new-cover{isolation:isolate;overflow:hidden;min-height:204px;position:relative;max-width:440px;color:var(--ink)}
+.cover-photo{position:absolute;overflow:hidden;z-index:-1}
+.cover-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.cover-trip .cover-photo img{object-position:50% 42%}
+.cover-food .cover-photo img{object-position:50% 75%}
+.cover-flight .cover-photo img{object-position:30% 55%}
+.cover-copy{position:relative;z-index:1}
+.new-cover .eyebrow{font-size:11px;letter-spacing:.16em}
+.new-cover h1{font-size:37px;line-height:1.14;letter-spacing:.025em;margin:10px 0}
+.new-cover .sub{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px;line-height:1.6}
+.new-cover .theme-toggle{z-index:2}
+.new-cover{min-height:224px;display:flex;align-items:flex-end;padding:calc(30px + var(--safe-top)) 22px 27px;background:#162d43;color:white}
+.cover-photo{inset:0}
+.cover-photo img{filter:saturate(.82)}
+.cover-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1e32e0 0%,#142c41ab 43%,#122b4550 72%,#20374c20 100%),linear-gradient(0deg,#0b1d30cc,transparent 63%)}
+.new-cover .eyebrow{color:#d1e9fb}
+.new-cover .sub{color:#e7f4ff}
+.new-cover .theme-toggle{background:#152b40c9;color:white;border-color:#ffffff56}
+.new-cover h1{font-size:41px;text-shadow:0 2px 8px #0004}
+
+/* 航班票卡，机场名称和时间都使用明确的阅读区。 */
+.new-flight-list{padding:14px 18px 24px}
+.flight-deck{--ticket-color:#4c82b5;--ticket-ink:#2d5880;--ticket-tint:#e2edf7}
+.new-flight.piggy,.flight-deck.piggy{--ticket-color:#c18d49;--ticket-ink:#795621;--ticket-tint:#f4e7d1}
+html[data-theme="dark"] .flight-deck{--ticket-color:#80b0d7;--ticket-ink:#b8dbf5;--ticket-tint:#304d65}
+html[data-theme="dark"] .new-flight.piggy,html[data-theme="dark"] .flight-deck.piggy{--ticket-color:#d5aa68;--ticket-ink:#f1d1a0;--ticket-tint:#4c402f}
+.new-flight.mine{--ticket-color:#4c82b5;--ticket-ink:#2d5880;--ticket-tint:#e2edf7}
+html[data-theme="dark"] .new-flight.mine{--ticket-color:#80b0d7;--ticket-ink:#b8dbf5;--ticket-tint:#304d65}
+.flight-deck h2{font-size:16px;color:var(--ink);margin:0 0 10px}
+.flight-deck+.flight-deck{margin-top:16px}
+.new-flight{position:relative;border:1px solid var(--hair);border-radius:16px;background:var(--card);padding:0;margin-bottom:10px;overflow:hidden}
+.new-fc-header{display:flex;align-items:center;gap:7px;padding:12px 14px 11px;border-bottom:1px dashed var(--gold-line)}
+.new-fc-header strong{font-size:16px;line-height:1.3;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.new-flight-who{padding:4px 8px;min-height:25px;display:inline-grid;place-items:center;white-space:nowrap;border-radius:9px;background:var(--ticket-tint);color:var(--ticket-ink);font-size:12px;font-weight:650}
+.new-flight-date{margin-left:auto;font-size:12px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.new-flight-direction{color:var(--ink-3);font-size:11px;white-space:nowrap}
+.new-fc-route{display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr);align-items:center;gap:8px;padding:15px 14px 17px}
+.new-fc-end{min-width:0}
+.new-fc-end:last-child{text-align:right}
+.new-fc-end strong{display:block;white-space:nowrap;font-size:clamp(26px,7vw,31px);line-height:1.16;color:var(--ink);font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.new-fc-end span{display:block;font-size:12px;color:var(--ink-2);margin-top:5px;overflow-wrap:anywhere}
+.new-fc-middle{text-align:center;color:var(--ticket-ink);font-size:11px;line-height:1.4}
+.new-fc-line{display:flex;align-items:center;gap:4px;margin:4px 0}
+.new-fc-line i{display:block;height:1px;flex:1;background:var(--ticket-color);opacity:.65}
+.new-fc-line b{font-size:16px;color:var(--ticket-color);font-weight:400;line-height:1}
+.flight-deck{overflow:hidden;border:1px solid var(--hair);border-radius:18px;background:var(--card)}
+.flight-deck h2{padding:12px 15px;margin:0;background:var(--ticket-tint);color:var(--ticket-ink)}
+.new-flight{margin:0;border:0;background:transparent;border-radius:0}
+.new-flight+.new-flight{border-top:1px solid var(--hair)}
+.new-flight-who{display:none}
+.new-fc-header{border:0;padding-bottom:0}
+.new-fc-route{padding-top:11px}
+@media(max-width:360px){
+.new-cover h1{font-size:34px}
+.new-fc-header{gap:5px;padding-inline:10px}
+.new-fc-route{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:5px;padding-inline:10px}
+.new-fc-end strong{font-size:25px}
+.new-flight-date{font-size:11px}
+.new-flight-direction{font-size:10px}
+}
+
+/* 照片下缘随昼夜主题渐变至内容底色。 */
+.detail-page:has(.photo-carousel) .detail-hero { isolation:isolate; }
+.detail-page:has(.photo-carousel) .detail-hero::after {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:98px;
+  pointer-events:none;
+  z-index:1;
+  background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb,var(--paper) 15%,transparent) 26%,color-mix(in srgb,var(--paper) 70%,transparent) 68%,var(--paper) 100%);
+}
+.detail-page:has(.photo-carousel) .detail-paper { padding-top:8px; }
+.detail-hero .photo-controls {
+  z-index:3;
+  bottom:20px;
+  background:#122b426b;
+  border-radius:22px;
+  height:29px;
+}
+.detail-hero .photo-controls .photo-dot { height:44px; width:34px; }
+.detail-hero .photo-zoom,.detail-hero .back { z-index:4; }
+.photo-attribution {
+  position:absolute;
+  left:calc(12px + env(safe-area-inset-left,0px));
+  right:calc(12px + env(safe-area-inset-right,0px));
+  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  padding:8px 10px;
+  border-radius:10px;
+  background:#101820c9;
+  color:#e4edf4;
+  font-size:12px;
+  text-align:center;
+}
+.photo-attribution a { color:inherit; text-underline-offset:2px; }

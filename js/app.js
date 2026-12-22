@@ -100,7 +100,11 @@
         if (!img || !img.getAttribute('data-src')) return;
         var dialog = document.createElement('dialog');
         dialog.className = 'photo-dialog';
-        dialog.innerHTML = '<button aria-label="关闭照片">×</button><img alt="放大照片">';
+        var source = img.getAttribute('data-src');
+        var photo = state.detail && state.detail.place && window.TRAVEL_PHOTOS &&
+          window.TRAVEL_PHOTOS[state.detail.place.id];
+        var attribution = photo && localPhotoPath(photo.photo) === localPhotoPath(source) ? photoAttributionHTML(photo) : '';
+        dialog.innerHTML = '<button aria-label="关闭照片">×</button><img alt="放大照片">' + attribution;
         var large = dialog.querySelector('img');
         large.setAttribute('data-src', img.getAttribute('data-src'));
         document.body.appendChild(dialog);
@@ -177,36 +181,14 @@
   }
 
   /* ---------- 顶部 + 日期条 ---------- */
-  function headerArt(tab) {
-    if (tab === 'food') {
-      return '<div class="winter-landscape theme-art" aria-hidden="true"><svg viewBox="0 0 400 90" preserveAspectRatio="xMidYMid slice">' +
-        '<path fill="#b8cddd" d="M0 68Q70 44 150 62T310 50T400 56V90H0Z"/>' +
-        '<g fill="none" stroke="#779ab4" stroke-width="2.5" stroke-linecap="round">' +
-        '<path d="M208 45q4-12 0-20 M228 43q5-13 0-23 M248 45q4-10 0-18"/>' +
-        '<path d="M181 52h91q-8 25-45 25t-46-25z M265 46l39-22 M271 49l41-18"/></g>' +
-        '<path fill="#d8e5ef" d="M0 80Q95 68 170 81T320 76T400 72V90H0Z"/></svg></div>';
-    }
-    if (tab === 'flight') {
-      return '<div class="winter-landscape theme-art" aria-hidden="true"><svg viewBox="0 0 400 90" preserveAspectRatio="xMidYMid slice">' +
-        '<path fill="#b8cddd" d="M0 66Q75 43 152 65T300 54T400 50V90H0Z"/>' +
-        '<path d="M20 71Q125 16 257 38" stroke="#779ab4" stroke-width="2" stroke-dasharray="5 6" fill="none"/>' +
-        '<path fill="#779ab4" d="M270 31l-21 8-13-10-6 2 9 12-14 6-9-5-4 2 10 10 23-6 12 13 6-2-7-15 16-9q6-5-2-6z"/>' +
-        '<path fill="#d8e5ef" d="M0 81Q95 68 170 81T320 76T400 72V90H0Z"/></svg></div>';
-    }
-    return '';
-  }
   function topbarHTML(activeTab) {
-    var titles = { trip: '北海道手记', food: '餐饮', flight: '航班' };
-    var t = titles[activeTab] || '行程';
-    return '' +
-      '<div class="topbar">' +
-        '<button class="theme-toggle" data-theme-toggle aria-label="切换日间夜间模式">◐</button>' +
-        '<div class="eyebrow">HOKKAIDO · 2027</div>' +
-        '<h1>' + t + '</h1>' +
-        '<div class="sub">札幌 / 小樽　2027.01.09 - 01.12</div>' +
-        (activeTab === 'trip' ? '<div class="winter-landscape" aria-hidden="true"><svg viewBox="0 0 400 90" preserveAspectRatio="none"><path fill="#b8cddd" d="M0 72L45 43 69 58 122 12 159 51 194 29 239 62 285 18 333 52 370 32 400 49V90H0Z"/><path fill="#f4f8fb" d="M82 47L122 12 159 51 133 39 121 27 108 40Z M253 48L285 18 320 44 296 37 283 29Z"/><path fill="#90aec5" d="M0 75Q55 59 105 69T216 67T325 65T400 58V90H0Z"/><path fill="#d8e5ef" d="M0 80Q60 70 125 78T255 74T400 72V90H0Z"/></svg></div>' : '') +
-        headerArt(activeTab) +
-      '</div>';
+    var titles = { trip: '行程', food: '餐饮', flight: '航班' };
+    var images = { trip: 'images/068.jpg', food: 'images/050_3.jpg', flight: 'images/airport_haneda.jpg' };
+    return '<div class="topbar new-cover cover-' + activeTab + '">' +
+      '<div class="cover-photo" aria-hidden="true"><img src="' + images[activeTab] + '" alt=""></div>' +
+      '<button class="theme-toggle" data-theme-toggle aria-label="切换日间夜间模式">◐</button>' +
+      '<div class="cover-copy"><div class="eyebrow">HOKKAIDO · 2027</div><h1>' + titles[activeTab] + '</h1>' +
+      '<div class="sub"><span>札幌 / 小樽</span><span>2027.01.09 - 01.12</span></div></div></div>';
   }
 
   function daysHTML() {
@@ -254,39 +236,42 @@
     return /航班|交通/.test(item.cat) || /→/.test(item.title);
   }
 
+  function transitTicketHTML(item) {
+    var note = item.transport && item.transport !== '-' ? item.transport : '';
+    var mode = '交通';
+    if (/航班/.test(item.cat) || /航班/.test(note)) mode = '航班';
+    else if (/JR/.test(note) && /巴士|公交|地铁/.test(note)) mode = '换乘';
+    else if (/JR/.test(note)) mode = 'JR';
+    else if (/巴士|公交/.test(note)) mode = '巴士';
+    else if (/地铁/.test(note)) mode = '地铁';
+    else if (/缆车/.test(note)) mode = '缆车';
+    else if (/步行/.test(note)) mode = '步行';
+    var points = item.title.split('→').map(function (part) { return part.trim(); });
+    var route = points.map(function (point) {
+      return '<span class="ticket-point">' + esc(point) + '</span>';
+    }).join('<span class="ticket-route-arrow" aria-hidden="true">→</span>');
+    var flight = D.flights.find(function (f) { return item.action && item.action.indexOf(f.iata) !== -1; });
+    var descriptor = flight ? flight.iata + (note ? ' · ' + note : '') : note;
+    return '<div class="tl-item"><button type="button" class="journal-card transit-ticket' +
+      (points.length > 2 ? ' multi-stop' : points.length === 1 ? ' one-stop' : '') +
+      '" data-uid="' + esc(item.uid) + '">' +
+      '<span class="ticket-top"><span class="ticket-mode">' + mode + '</span>' +
+      '<span class="ticket-time">' + esc(descriptor) + '</span><span class="ticket-chevron" aria-hidden="true">›</span></span>' +
+      '<span class="ticket-route">' + route + '</span></button></div>';
+  }
+
   function timelineItemHTML(item, idx) {
-    var key = item.cat && /景点|餐厅|酒店/.test(item.cat);
-    var dot = '<span class="tl-dot"></span>';
-    var inner;
-
-    if (item.photo) {
-      if (isTransit(item)) {
-        inner = '<div class="card-transit" data-uid="' + item.uid + '">' +
-          '<img class="thumb" data-src="' + esc(item.photo) + '" alt="">' +
-          '<div class="ti">' +
-            '<div class="route">' + esc(item.title) + '</div>' +
-            '<div class="way">' + esc(item.transport || '') + '</div>' +
-            '<div class="act">' + esc(item.action || '') + '</div>' +
-          '</div>' +
-          '<span class="arrow">›</span>' +
-        '</div>';
-      } else {
-        inner = '<div class="card-photo" data-uid="' + item.uid + '">' +
-          '<div class="frame"><img data-src="' + esc(item.photo) + '" alt=""></div>' +
-          '<div class="cap">' +
-            '<div class="ttl">' + esc(item.title) + '</div>' +
-            (item.transport && item.transport !== '-' ? '<div class="meta">' + esc(item.transport) + '</div>' : '') +
-          '</div>' +
-        '</div>';
-      }
-    } else {
-      inner = '<div class="card-line" data-uid="' + item.uid + '">' +
-        '<div class="ttl">' + esc(item.title) + '</div>' +
-        (item.transport && item.transport !== '-' ? '<div class="meta">' + esc(item.transport) + '</div>' : '') +
-      '</div>';
-    }
-
-    return '<div class="tl-item ' + (key ? 'key' : '') + '">' + dot + inner + '</div>';
+    if (isTransit(item)) return transitTicketHTML(item);
+    var place = placeById(item.placeId);
+    var photo = item.photo || (place && place.photo);
+    var mode = photo ? 'journal-photo' : 'journal-text';
+    var image = photo ? '<img class="journal-image" data-src="' + esc(localPhotoPath(photo)) + '" alt="">' : '';
+    var transport = item.transport && item.transport !== '-' ? '<span class="journal-meta">' + esc(item.transport) + '</span>' : '';
+    return '<div class="tl-item"><button type="button" class="journal-card ' + mode + '" data-uid="' + esc(item.uid) + '">' +
+      image + '<span class="journal-copy">' +
+      '<span class="journal-number" aria-hidden="true">' + String(idx + 1).padStart(2, '0') + '</span>' +
+      '<span class="journal-label"><strong>' + esc(item.title) + '</strong>' + transport + '</span>' +
+      '<span class="journal-arrow" aria-hidden="true">›</span></span></button></div>';
   }
 
   function tripPageHTML() {
@@ -376,6 +361,129 @@
     if (page) page.classList.add(direction > 0 ? 'enter-next' : 'enter-prev');
   }
 
+  const days='一二三四五六日';
+  function week(p){
+    if(SCHEDULES[p.id])return SCHEDULES[p.id].week.slice();
+    const raw=p.hours||'';
+    if(!raw||raw==='-')return [];
+    if(!raw.includes('星期'))return Array(7).fill(raw.replace(/^每天\s*/,'').replaceAll('～','–'));
+    const result=Array(7).fill('待核实');
+    for(const line of raw.split('；')){
+      const ix=Array.from(line.matchAll(/星期(.)/g),m=>days.indexOf(m[1]));
+      const hours=line.slice(line.indexOf(' ')+1).replaceAll('～','–');
+      if(line.includes('～星期')){
+        for(let j=ix[0];;j=(j+1)%7){result[j]=hours;if(j===ix[1])break;}
+      } else ix.forEach(j=>result[j]=hours);
+    }
+    return result;
+  }
+  const jp=()=>new Date(new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())+'T00:00:00Z');
+  function hours(p){
+    const list=week(p),now=jp(),today=(now.getUTCDay()+6)%7;
+    if(!list.length)return '';
+    const dates=list.map((_,i)=>new Date(+now+(i-today)*86400000));
+    dates.forEach((d,i)=>{
+      const md=(d.getUTCMonth()+1)*100+d.getUTCDate(),day=d.getUTCDate();
+      if(p.id===78 && i===2 && day>=8 && day<=14)list[i]='休息';
+      if(p.id===56){
+        if(i===4 && day>=22 && day<=28)list[i]='09:00–20:00';
+        if((i===1 && day>=8 && day<=14)||md>=1229||md<=103)list[i]='休馆';
+      }
+      if(p.id===54 && (md>=1201||md<=331))list[i]='冬季闭园';
+      if(p.id===59 && (md>=1228||md<=104))list[i]='休馆';
+      // 成人日，行程周的节假日安排。
+      if(d.getUTCFullYear()===2027){
+        if(md===111 && p.id===44)list[i]=list[6];
+        if(md===110 && [86,87,93].includes(p.id))list[i]=list[4];
+        if(md===111 && [79,80,82,86,87,88,93].includes(p.id))list[i]=list[6];
+        if(p.id===59 && md===111)list[i]='10:00–17:00';
+        if(p.id===59 && md===112)list[i]='休馆';
+      }
+    });
+    const label=i=>'周'+days[i];
+    return '<details class="week" data-date="'+now.toISOString().slice(0,10)+'"><summary><span>今日 · '+label(today)+'</span><b>'+list[today]+'</b></summary>'+
+      '<div class="schedule">'+list.map((x,i)=>'<div '+(i===today?'aria-current="date"':'')+'><span>'+label(i)+'</span><span>'+x+'</span></div>').join('')+'</div>'+
+      '</details>';
+  }
+  function update(){
+    const el=document.querySelector('.week');
+    if(el && el.dataset.date!==jp().toISOString().slice(0,10)){
+      const p=TRAVEL_DATA.places.find(x=>x.id===+el.parentElement.dataset.hours);
+      if(p)el.outerHTML=hours(p);
+    }
+  }
+  document.addEventListener('visibilitychange',update);
+  setInterval(update,60000);
+
+  function guide(p) {
+    var entry = p && GUIDE[p.id];
+    if (!entry || entry.menu) return '';
+    return '<section class="local-guide"><h3>历史背景</h3><p>' + esc(entry.body) + '</p></section>';
+  }
+
+  function menuRow(p) {
+    var entry = p && GUIDE[p.id];
+    if (!entry || !entry.menu) return '';
+    var dishes = entry.menu.map(function (dish) {
+      return '<div class="menu-inline-item"><span class="menu-inline-name"><strong>' + esc(dish[0]) +
+        '</strong><small lang="ja">' + esc(dish[2]) + '</small></span><span class="menu-inline-price">' +
+        (dish[1] ? '¥' + esc(dish[1].replace(/\B(?=(\d{3})+(?!\d))/g, ',')) : '') + '</span></div>';
+    }).join('');
+    return '<div class="info-row menu-inline"><span class="k">推荐</span><div class="menu-inline-list">' + dishes + '</div></div>';
+  }
+
+  function hasCoordinates(place) {
+    return place && Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lng)) &&
+      place.lat !== '' && place.lng !== '' && place.lat != null && place.lng != null &&
+      Math.abs(Number(place.lat)) <= 90 && Math.abs(Number(place.lng)) <= 180;
+  }
+
+  function distanceMeters(origin, destination) {
+    var rad = Math.PI / 180;
+    var latitude = (destination.lat - origin.lat) * rad;
+    var longitude = (destination.lng - origin.lng) * rad;
+    var a = Math.sin(latitude / 2) ** 2 +
+      Math.cos(origin.lat * rad) * Math.cos(destination.lat * rad) * Math.sin(longitude / 2) ** 2;
+    return 12742000 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, a))));
+  }
+
+  function nearbyFoodHTML(place) {
+    if (!hasCoordinates(place) || place.cat === '餐厅' || place.cat === '咖啡甜品') return '';
+    var ranked = D.places.filter(function (candidate) {
+      return candidate.id !== place.id && hasCoordinates(candidate) &&
+        (candidate.cat === '餐厅' || candidate.cat === '咖啡甜品');
+    }).map(function (candidate) {
+      return { place: candidate, distance: distanceMeters(place, candidate) };
+    }).sort(function (a, b) { return a.distance - b.distance; });
+
+    function group(category, label) {
+      var matches = ranked.filter(function (entry) {
+        return entry.place.cat === category;
+      }).slice(0, 3);
+      if (!matches.length) return '';
+      return '<div class="nearby-group"><h4>' + label + '</h4>' + matches.map(function (entry) {
+        var p = entry.place;
+        var distance = entry.distance < 1000 ? Math.round(entry.distance) + ' 米' : (entry.distance / 1000).toFixed(1) + ' 公里';
+        return '<button class="nearby-card" data-nearby-pid="' + p.id + '">' +
+          '<img class="nearby-image" data-src="' + esc(localPhotoPath(p.photo)) + '" alt="">' +
+          '<span class="nearby-text"><strong>' + esc(p.name) + '</strong><small>' + esc(p.foodType || p.cat) + '</small></span>' +
+          '<span class="nearby-distance">' + distance + '</span><span class="nearby-chevron" aria-hidden="true">›</span></button>';
+      }).join('') + '</div>';
+    }
+
+    var content = group('餐厅', '正餐') + group('咖啡甜品', '咖啡 · 甜点');
+    return content ? '<section class="nearby-food" aria-label="附近美食"><div class="nearby-heading"><h3>附近美食</h3><small>直线距离</small></div>' + content + '</section>' : '';
+  }
+
+  function photoAttributionHTML(photo) {
+    var license = photo.license.match(/^CC (BY(?:-SA)?) ([0-9.]+)$/);
+    var licenseURL = license ? 'https://creativecommons.org/licenses/' + license[1].toLowerCase() + '/' + license[2] + '/' : photo.source;
+    return '<div class="photo-attribution"><a href="' + esc(photo.source) +
+      '" target="_blank" rel="noopener noreferrer">' + esc(photo.author + ' · Wikimedia Commons') +
+      '</a><span> · </span><a href="' + esc(licenseURL) +
+      '" target="_blank" rel="noopener noreferrer">' + esc(photo.license) + '</a></div>';
+  }
+
   function detailPageHTML() {
     var item = state.detail.item;
     var place = state.detail.place;
@@ -396,26 +504,26 @@
     row('Tips', note);
     if (transit || !place) row('安排', item.action);
     if (transit || !place) row('交通', item.transport);
-    if (place) { row('营业', place.hours); row('费用', place.price); }
+    if (place) { var timetable=hours(place);
+      if(timetable) rows.push('<div class="info-row"><span class="k">营业</span><div class="hours" data-hours="'+place.id+'">'+timetable+'</div></div>');
+      var menu = menuRow(place);
+      if (menu) rows.push(menu);
+      row('费用', place.price); }
     else { row('时间', item.hours); row('费用', item.price); }
-    var credit = photo ? '<p class="photo-credit"><a href="' + esc(photo.source) + '" target="_blank" rel="noopener noreferrer">' + esc(photo.author + ' · ' + photo.license + ' · Wikimedia Commons') + '</a></p>' : '';
-    var links = [];
-    var externalIcon = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6 M19 5l-9 9 M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
-    if (place) {
-      if (place.websiteUrl) links.push('<a href="' + esc(place.websiteUrl) + '" target="_blank" rel="noopener noreferrer">商家官网 ' + externalIcon + '</a>');
-      if (place.bookingUrl) links.push('<a href="' + esc(place.bookingUrl) + '" target="_blank" rel="noopener noreferrer">购票 / 预约 ' + externalIcon + '</a>');
-    }
+    var official = place && place.websiteUrl ? '<a class="official-link" href="' + esc(place.websiteUrl) +
+      '" target="_blank" rel="noopener noreferrer" aria-label="商家官网"><span><span class="official-word">官网</span><span aria-hidden="true">↗</span></span></a>' : '';
     return '<div class="detail-page">' +
       '<div class="detail-hero">' + heroHTML(src) +
         '<button class="back" id="btnBack" aria-label="返回"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '</div>' +
       '<div class="detail-paper"><div class="eyebrow">HOKKAIDO · 2027</div>' +
-        '<h2 class="d-title">' + esc(title) + '</h2>' +
+        '<div class="detail-title-row"><h2 class="d-title">' + esc(title) + '</h2>' + official + '</div>' +
         (place && place.orig && place.orig !== title ? '<button class="d-orig copy-name" data-copy-name="' + esc(place.orig) + '" aria-label="复制原名">' + esc(place.orig) + '</button>' : '') +
         (address ? '<button class="address-copy" id="btnCopy" aria-label="点击复制地址"><span class="address-icon">⌖</span><span>' + esc(address) + '</span><span class="copy-hint" aria-live="polite"></span></button>' : '') +
         (transit && item.title.indexOf('→') >= 0 || place && (place.lat && place.lng || address) ? '<div class="detail-actions"><button class="btn-main" id="btnNav">' + (transit ? '导航至出发点' : '导航前往') + '</button></div>' : '') +
         (rows.length ? '<div class="info-grid">' + rows.join('') + '</div>' : '') +
-        (links.length ? '<div class="detail-resources">' + links.join('') + '</div>' : '') + credit +
+        nearbyFoodHTML(place) +
+        guide(place) +
       '</div></div>';
   }
 
@@ -482,27 +590,24 @@
     var mine = f.who === '我';
     var date = f.date.split('-');
     var weekday = f.dateLabel.split(' ')[1] || '';
-    var fullDate = date[0] + '年' + Number(date[1]) + '月' + Number(date[2]) + '日';
-    return '<div class="flight-card ' + (mine ? 'mine' : 'piggy') + '">' +
-      '<div class="fc-header"><strong class="fc-number">' + esc(f.iata) + '</strong>' +
-        '<div class="fc-meta"><span class="fc-date">' + esc(fullDate) + '</span><span class="fc-week">' + esc(weekday) + '</span></div></div>' +
-      '<div class="fc-times">' +
-        '<div class="fc-time"><div class="t">' + f.depTime + '</div><div class="code">' + esc(f.dep) + '</div></div>' +
-        '<div class="fc-mid"><div class="dur">' + durText(f) + '</div><div class="line"></div><div class="dur">直飞</div></div>' +
-        '<div class="fc-time"><div class="t">' + f.arrTime + '</div><div class="code">' + esc(f.arr) + '</div></div>' +
-      '</div>' +
-    '</div>';
+    var dateText = Number(date[1]) + '月' + Number(date[2]) + '日 ' + weekday;
+    var isOut = f.key.indexOf('out') !== -1;
+    return '<div class="flight-card new-flight ' + (mine ? 'mine' : 'piggy') + '">' +
+      '<div class="new-fc-header"><span class="new-flight-who">' + esc(f.who) + '</span><strong>' + esc(f.iata) + '</strong>' +
+      '<span class="new-flight-date">' + esc(dateText) + '</span><span class="new-flight-direction">' + (isOut ? '去程' : '返程') + '</span></div>' +
+      '<div class="new-fc-route"><div class="new-fc-end"><strong>' + esc(f.depTime) + '</strong><span>' + esc(f.dep) + '</span></div>' +
+      '<div class="new-fc-middle"><span>' + durText(f) + '</span><div class="new-fc-line"><i></i><b aria-hidden="true">✈</b></div><span>直飞</span></div>' +
+      '<div class="new-fc-end"><strong>' + esc(f.arrTime) + '</strong><span>' + esc(f.arr) + '</span></div></div></div>';
   }
+
   function flightPageHTML() {
-    return topbarHTML('flight') +
-      '<div class="flight-list">' +
-        ['我', '小猪'].map(function (who) {
-          return '<div class="flight-group ' + (who === '我' ? 'mine' : 'piggy') + '" role="group" aria-label="' + (who === '我' ? '旅客一' : '小猪') + '">' +
-            D.flights.filter(function (f) { return f.who === who; }).sort(function (a,b) { return a.date.localeCompare(b.date); }).map(flightCardHTML).join('') +
-          '</div>';
-        }).join('') +
-      '</div>' +
-      tabbarHTML('flight');
+    var groups = ['我', '小猪'].map(function (who) {
+      var flights = D.flights.filter(function (f) { return f.who === who; })
+        .sort(function (a, b) { return a.date.localeCompare(b.date); });
+      return '<section class="flight-deck ' + (who === '小猪' ? 'piggy' : 'mine') + '">' +
+        '<h2>' + esc(who) + '</h2>' + flights.map(flightCardHTML).join('') + '</section>';
+    }).join('');
+    return topbarHTML('flight') + '<div class="flight-list new-flight-list">' + groups + '</div>' + tabbarHTML('flight');
   }
 
   /* ---------- 路由 & 渲染 ---------- */
@@ -544,7 +649,22 @@
     app.innerHTML = html;
     app.classList.toggle('is-detail', r.page === 'detail');
     bindAllImages(app);
-    if (r.page === 'detail') initPhotoCarousel();
+    if (r.page === 'detail') {
+      initPhotoCarousel();
+      var saved = history.state && history.state.nearbyReturn;
+      if (saved && saved.hash === location.hash) {
+        var week = app.querySelector('.week');
+        if (week && saved.weekOpen) week.open = true;
+        scrollTop = saved.scrollY;
+      }
+    }
+    if (r.page === 'food') {
+      var selected = app.querySelector('.cats .active');
+      if (selected) {
+        var cats = selected.parentElement;
+        cats.scrollLeft = Math.max(0, selected.offsetLeft - cats.offsetLeft - (cats.clientWidth - selected.offsetWidth) / 2);
+      }
+    }
     window.scrollTo(0, scrollTop);
   }
 
@@ -583,13 +703,27 @@
 
     // 餐饮分类
     t = e.target.closest('[data-cat]');
-    if (t) { var foodY = window.scrollY; var catsX = t.parentElement.scrollLeft; state.foodCat = t.dataset.cat || null; render(); var cats = document.querySelector('.cats'); if (cats) cats.scrollLeft = catsX; window.scrollTo(0, foodY); return; }
+    if (t) { var foodY = window.scrollY; state.foodCat = t.dataset.cat || null; render(); window.scrollTo(0, foodY); return; }
 
     // 行程项进详情
     t = e.target.closest('[data-uid]');
     if (t) {
       state.feed = getDayItems(state.day).map(function (x) { return x.uid; });
       location.hash = 'detail/' + encodeURIComponent(t.dataset.uid);
+      return;
+    }
+
+    // 从附近美食进入餐厅，并在返回时恢复当前地点阅读位置。
+    t = e.target.closest('[data-nearby-pid]');
+    if (t) {
+      var week = app.querySelector('.week');
+      history.replaceState(Object.assign({}, history.state, {
+        nearbyReturn: { hash: location.hash, scrollY: window.scrollY, weekOpen: Boolean(week && week.open) }
+      }), '', location.href);
+      state.feed = Array.from(app.querySelectorAll('[data-nearby-pid]'), function (button) {
+        return 'place-' + button.dataset.nearbyPid;
+      });
+      location.hash = 'detail/place-' + t.dataset.nearbyPid;
       return;
     }
 
