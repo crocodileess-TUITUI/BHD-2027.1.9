@@ -236,6 +236,20 @@
     return /航班|交通/.test(item.cat) || /→/.test(item.title);
   }
 
+  function transitIcon(mode) {
+    var shapes = {
+      '航班': '<path d="M22 12l-8-2-5-7H6l3 8-5 1-2-3H1l1 4-1 4h1l2-3 5 1-3 6h3l5-7z"/>',
+      'JR': '<rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 10h14M9 18l-3 3m9-3 3 3M9 14h.01m6 0h.01"/>',
+      '巴士': '<rect x="3" y="4" width="18" height="14" rx="3"/><path d="M3 11h18m-14 7v3m10-3v3M7 15h.01m10 0h.01M8 4v7m8-7v7"/>',
+      '地铁': '<rect x="5" y="4" width="14" height="15" rx="4"/><path d="M5 11h14M8 19l-2 2m10-2 2 2M9 15h.01m6 0h.01M9 2h6"/>',
+      '缆车': '<path d="M2 3l20 5m-10-3v5"/><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M5 15h14m-7-5v5"/>',
+      '步行': '<circle cx="13" cy="4" r="2"/><path d="M9 9l3-2 3 4 4 1M12 7l-2 7-5 6m5-6 5 2 2 5"/>',
+      '换乘': '<path d="M3 8h16l-4-4m6 12H5l4 4M19 8l-4 4M5 16l4-4"/>',
+      '交通': '<path d="M3 12h17m-6-6 6 6-6 6"/>'
+    };
+    return '<svg class="commute-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + shapes[mode] + '</svg>';
+  }
+
   function transitTicketHTML(item) {
     var note = item.transport && item.transport !== '-' ? item.transport : '';
     var mode = '交通';
@@ -255,7 +269,7 @@
     return '<div class="tl-item"><button type="button" class="journal-card transit-ticket' +
       (points.length > 2 ? ' multi-stop' : points.length === 1 ? ' one-stop' : '') +
       '" data-uid="' + esc(item.uid) + '">' +
-      '<span class="ticket-top"><span class="ticket-mode">' + mode + '</span>' +
+      '<span class="ticket-top"><span class="ticket-mode">' + transitIcon(mode) + '<span>' + mode + '</span></span>' +
       '<span class="ticket-time">' + esc(descriptor) + '</span><span class="ticket-chevron" aria-hidden="true">›</span></span>' +
       '<span class="ticket-route">' + route + '</span></button></div>';
   }

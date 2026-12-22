@@ -112,7 +112,8 @@ img.loaded { opacity:1; }
 @media(prefers-reduced-motion:reduce) { * { transition:none !important; } }
 
 /* 日期随滚动固定，避开顶部安全区 */
-.days { top:0; padding-top:calc(6px + var(--safe-top)); padding-bottom:6px; }
+/* 安全区只用于吸顶位置，正常文档流中不增加高度。 */
+.days { top:var(--safe-top); padding-top:6px; padding-bottom:6px; }
 .day-tab { min-height:48px; }
 .weather-switch { display:flex; align-items:center; gap:10px; padding:0; margin:6px 22px 12px; border:0; background:none; }
 .ws-label { font-size:12px; font-weight:500; }
@@ -622,3 +623,142 @@ html[data-theme="dark"] .new-flight.mine{--ticket-color:#80b0d7;--ticket-ink:#b8
   text-align:center;
 }
 .photo-attribution a { color:inherit; text-underline-offset:2px; }
+
+/* 照片工具与返回按钮使用一致的日夜主题。 */
+.photo-zoom {
+  display:grid;
+  place-items:center;
+  padding:0;
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--hair);
+  font-size:24px;
+  line-height:1;
+}
+.photo-dialog button {
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--hair);
+}
+
+/* 景点大图：编号与标题并列，副标题与标题左侧对齐。 */
+.journal-photo .journal-copy {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-rows:auto auto;
+  align-content:end;
+  align-items:baseline;
+  column-gap:8px;
+  row-gap:3px;
+  padding-inline:16px;
+  padding-bottom:14px;
+}
+.journal-photo .journal-label { display:contents; }
+.journal-photo .journal-label strong {
+  grid-column:2;
+  grid-row:1;
+  font-size:17px;
+  line-height:1.4;
+  font-weight:650;
+  letter-spacing:0;
+}
+.journal-photo .journal-meta {
+  grid-column:2;
+  grid-row:2;
+  margin:0;
+  font-size:13px;
+  line-height:1.4;
+  color:#e1edf8;
+}
+.journal-photo .journal-number {
+  grid-column:1;
+  grid-row:1;
+  align-self:baseline;
+  padding:2px 5px;
+  border-radius:6px;
+  background:#142b4595;
+  color:#d6e9f9;
+  font-size:12px;
+  line-height:1.4;
+  font-weight:500;
+  white-space:nowrap;
+}
+.journal-photo .journal-arrow {
+  grid-column:3;
+  grid-row:1/3;
+  align-self:end;
+  margin:0 0 3px;
+}
+
+/* 封面照片下缘渐变至日期栏与行程底色。 */
+.cover-trip { padding-bottom:42px; }
+.cover-trip::after {
+  content:"";
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  height:50px;
+  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 25%,transparent) 30%,var(--bg) 100%);
+  pointer-events:none;
+  z-index:0;
+}
+.cover-trip+.days { border-top:0; margin-top:0; }
+
+/* 交通票卡左侧标识区，右侧显示交通信息与路线。 */
+.commute-icon {
+  display:block;
+  flex:none;
+  width:27px;
+  height:27px;
+}
+.transit-ticket {
+  display:grid;
+  grid-template-columns:65px minmax(0,1fr);
+  grid-template-rows:auto auto;
+  align-items:center;
+  min-height:100px;
+  padding:0;
+}
+.transit-ticket .ticket-top { display:contents; }
+.transit-ticket .ticket-mode {
+  grid-column:1;
+  grid-row:1/3;
+  height:100%;
+  min-height:96px;
+  border:0;
+  border-radius:0;
+  flex-direction:column;
+  justify-content:center;
+  gap:7px;
+  padding:4px 8px;
+  background:color-mix(in srgb,var(--gold) 20%,var(--card));
+}
+.transit-ticket .ticket-mode span { font-size:12px; font-weight:650; }
+.transit-ticket .ticket-time {
+  grid-column:2;
+  grid-row:1;
+  text-align:left;
+  padding:10px 27px 3px 13px;
+}
+.transit-ticket .ticket-route {
+  grid-column:2;
+  grid-row:2;
+  margin:0 12px 0 13px;
+  padding:8px 0 12px;
+  border-top:1px solid var(--gold-line);
+}
+.transit-ticket .ticket-chevron {
+  position:absolute;
+  top:12px;
+  right:14px;
+}
+.transit-ticket .ticket-point { font-size:15px; line-height:1.4; font-weight:650; }
+.transit-ticket.multi-stop .ticket-point { font-size:13px; }
+
+@media(max-width:360px) {
+  .journal-photo .journal-label strong { font-size:16px; }
+  .transit-ticket { grid-template-columns:54px minmax(0,1fr); }
+  .transit-ticket .ticket-point { font-size:14px; }
+  .transit-ticket.multi-stop .ticket-point { font-size:12px; }
+}
