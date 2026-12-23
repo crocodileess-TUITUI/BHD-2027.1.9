@@ -79,6 +79,7 @@ img.loaded { opacity:1; }
 .detail-actions,.detail-dates,.tips { display:flex; gap:12px; margin-top:18px; }
 .btn-main,.btn-sub { flex:1; min-height:48px; border-radius:12px; font-weight:600; }
 .btn-main { background:var(--gold-2); color:var(--card); }
+a.btn-main { display:flex; align-items:center; justify-content:center; text-decoration:none; }
 .btn-sub { border:1px solid var(--gold-line); color:var(--gold-2); }
 .tips { padding:14px; border-radius:14px; background:var(--bg-2); }
 .tips-label { font-weight:700; color:var(--gold-2); }
@@ -452,7 +453,7 @@ html[data-theme="dark"] .flight-group.piggy .flight-card {
 .flight-card .fc-mid .line { width:36px; }
 
 /* 附近美食与详情页费用、营业信息保持同一色彩系统。 */
-.nearby-food { margin:18px 0 0; border-top:1px solid var(--paper-line); padding:15px 0 0; color:var(--paper-ink); }
+.nearby-food { margin:12px 0 0; border-top:1px solid var(--paper-line); padding:12px 0 0; color:var(--paper-ink); }
 .nearby-heading { display:flex; align-items:baseline; gap:10px; justify-content:space-between; }
 .nearby-heading h3 { margin:0; font-size:18px; line-height:1.4; }
 .nearby-heading small { color:var(--paper-ink-2); font-size:12px; }
@@ -690,19 +691,22 @@ html[data-theme="dark"] .new-flight.mine{--ticket-color:#80b0d7;--ticket-ink:#b8
   margin:0 0 3px;
 }
 
-/* 封面照片下缘渐变至日期栏与行程底色。 */
-.cover-trip { padding-bottom:42px; }
-.cover-trip::after {
-  content:"";
-  position:absolute;
-  bottom:0;
-  left:0;
-  right:0;
-  height:50px;
-  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 25%,transparent) 30%,var(--bg) 100%);
-  pointer-events:none;
-  z-index:0;
+/* 三个主栏目使用同样的封面下缘渐变，日间使用浅蓝衬底。 */
+.new-cover { padding-bottom:42px; }
+.new-cover::after {
+  content:""; position:absolute; inset:auto 0 0; height:49px;
+  background:linear-gradient(transparent,var(--bg)); pointer-events:none; z-index:0;
 }
+html[data-theme="light"] .cover-photo img { filter:saturate(.72) brightness(1.07); }
+html[data-theme="light"] .cover-photo:after {
+  background:linear-gradient(90deg,#edf4f9f5 0%,#e6eff6e6 35%,#cfdeeb90 63%,#cfdeeb20 100%),
+    linear-gradient(0deg,#e5edf4b0,transparent 68%);
+}
+html[data-theme="light"] .new-cover,
+html[data-theme="light"] .new-cover .eyebrow,
+html[data-theme="light"] .new-cover .sub { color:#203c54; }
+html[data-theme="light"] .new-cover h1 { text-shadow:none; }
+html[data-theme="light"] .new-cover .theme-toggle { background:#f8fbf4dd; color:#203449; border-color:#c9d9e6; }
 .cover-trip+.days { border-top:0; margin-top:0; }
 
 /* 交通票卡左侧标识区，右侧显示交通信息与路线。 */
@@ -762,3 +766,16 @@ html[data-theme="dark"] .new-flight.mine{--ticket-color:#80b0d7;--ticket-ink:#b8
   .transit-ticket .ticket-point { font-size:14px; }
   .transit-ticket.multi-stop .ticket-point { font-size:12px; }
 }
+
+/* 全屏照片：极简关闭按钮和页码。 */
+.gallery-open { overflow:hidden; }
+.gallery-dialog[open] { display:block; overflow:hidden; width:100%; height:100%; height:100dvh; max-height:none; max-width:none; }
+.gallery-frame { position:absolute; inset:0; display:grid; place-items:center; touch-action:none; user-select:none; -webkit-user-select:none; cursor:zoom-out; }
+.gallery-dialog .gallery-frame img { opacity:1; width:100%; height:100%; object-fit:contain; }
+.gallery-dialog .gallery-close {
+  z-index:5; display:grid; place-items:center; line-height:1; padding:0;
+  top:calc(12px + var(--safe-top)); right:calc(14px + env(safe-area-inset-right,0px));
+  box-shadow:0 2px 12px #0004;
+}
+.gallery-count { position:absolute; bottom:calc(70px + var(--safe-bottom)); left:50%; transform:translateX(-50%); background:#152331c9; color:#edf4fa; border-radius:100px; padding:7px 14px; font-size:13px; font-variant-numeric:tabular-nums; pointer-events:none; }
+.gallery-dialog .photo-attribution { z-index:3; bottom:calc(10px + var(--safe-bottom)); }

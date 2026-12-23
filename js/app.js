@@ -76,6 +76,7 @@
     var count = 1;
     var start = null;
     var controlKey = '';
+    var refreshGallery = null;
     function show(animate, offset) {
       track.classList.toggle('dragging', !animate);
       track.style.transform = 'translate3d(calc(' + (-index * 100) + '% + ' + (offset || 0) + 'px),0,0)';
@@ -92,29 +93,66 @@
       index = Math.max(0, Math.min(count - 1, index + n));
       show(true);
     }
+    function openGallery() {
+      var dialog = document.createElement('dialog');
+      dialog.className = 'photo-dialog gallery-dialog';
+      dialog.innerHTML = '<button class="gallery-close" aria-label="关闭照片"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="gallery-frame"><img alt="放大照片" draggable="false"></div><div class="gallery-count" aria-live="polite"></div><div class="gallery-credit"></div>';
+      var large = dialog.querySelector('img');
+      var frame = dialog.querySelector('.gallery-frame');
+      var gesture = null;
+      function refresh() {
+        var source = track.children[index].querySelector('img').getAttribute('data-src');
+        large.src = source;
+        var counter = dialog.querySelector('.gallery-count');
+        counter.hidden = count < 2;
+        counter.textContent = (index + 1) + ' / ' + count;
+        var photo = state.detail && state.detail.place && window.TRAVEL_PHOTOS && window.TRAVEL_PHOTOS[state.detail.place.id];
+        dialog.querySelector('.gallery-credit').innerHTML = photo && localPhotoPath(photo.photo) === localPhotoPath(source) ? photoAttributionHTML(photo) : '';
+      }
+      function change(n) { step(n); refresh(); }
+      function cleanup() {
+        dialog.remove();
+        refreshGallery = null;
+        document.body.classList.remove('gallery-open');
+        if (carousel.isConnected) carousel.querySelector('.photo-zoom').focus({ preventScroll: true });
+      }
+      function closePhoto() { if (dialog.close) dialog.close(); else cleanup(); }
+      dialog.addEventListener('click', function (event) {
+        if (event.target.closest('.gallery-close')) return closePhoto();
+      });
+      frame.addEventListener('pointerdown', function (event) {
+        if (!event.isPrimary) return;
+        gesture = { x:event.clientX, y:event.clientY };
+      });
+      frame.addEventListener('pointerup', function (event) {
+        if (!gesture) return;
+        var dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+        gesture = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          change(dx < 0 ? 1 : -1);
+        } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+          event.preventDefault();
+          closePhoto();
+        }
+      });
+      frame.addEventListener('pointercancel', function () { gesture = null; });
+      dialog.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); change(event.key === 'ArrowLeft' ? -1 : 1); }
+      });
+      dialog.addEventListener('close', cleanup);
+      document.body.appendChild(dialog);
+      document.body.classList.add('gallery-open');
+      refreshGallery = refresh;
+      refresh();
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open','');
+    }
     carousel.addEventListener('click', function (e) {
       var button = e.target.closest('[data-photo-index]');
       if (button) { step(Number(button.dataset.photoIndex) - index); return; }
       if (e.target.closest('.photo-zoom, .photo-slide img')) {
         var img = track.children[index].querySelector('img');
         if (!img || !img.getAttribute('data-src')) return;
-        var dialog = document.createElement('dialog');
-        dialog.className = 'photo-dialog';
-        var source = img.getAttribute('data-src');
-        var photo = state.detail && state.detail.place && window.TRAVEL_PHOTOS &&
-          window.TRAVEL_PHOTOS[state.detail.place.id];
-        var attribution = photo && localPhotoPath(photo.photo) === localPhotoPath(source) ? photoAttributionHTML(photo) : '';
-        dialog.innerHTML = '<button aria-label="关闭照片">×</button><img alt="放大照片">' + attribution;
-        var large = dialog.querySelector('img');
-        large.setAttribute('data-src', img.getAttribute('data-src'));
-        document.body.appendChild(dialog);
-        bindImg(large);
-        if (dialog.showModal) dialog.showModal();
-        else dialog.setAttribute('open', '');
-        function closePhoto() { if (dialog.close) dialog.close(); else dialog.remove(); }
-        dialog.querySelector('button').addEventListener('click', closePhoto);
-        dialog.addEventListener('click', function (event) { if (event.target === dialog) closePhoto(); });
-        dialog.addEventListener('close', function () { dialog.remove(); });
+        openGallery();
       }
     });
     carousel.addEventListener('touchstart', function (e) {
@@ -162,6 +200,7 @@
         count++;
       });
       show(true);
+      if (refreshGallery) refreshGallery();
     });
   }
 
@@ -477,7 +516,7 @@
       if (!matches.length) return '';
       return '<div class="nearby-group"><h4>' + label + '</h4>' + matches.map(function (entry) {
         var p = entry.place;
-        var distance = entry.distance < 1000 ? Math.round(entry.distance) + ' 米' : (entry.distance / 1000).toFixed(1) + ' 公里';
+        var distance = entry.distance < 1000 ? '约 ' + Math.max(10, Math.round(entry.distance / 10) * 10) + ' 米' : '约 ' + (entry.distance / 1000).toFixed(1) + ' 公里';
         return '<button class="nearby-card" data-nearby-pid="' + p.id + '">' +
           '<img class="nearby-image" data-src="' + esc(localPhotoPath(p.photo)) + '" alt="">' +
           '<span class="nearby-text"><strong>' + esc(p.name) + '</strong><small>' + esc(p.foodType || p.cat) + '</small></span>' +
@@ -496,6 +535,16 @@
       '" target="_blank" rel="noopener noreferrer">' + esc(photo.author + ' · Wikimedia Commons') +
       '</a><span> · </span><a href="' + esc(licenseURL) +
       '" target="_blank" rel="noopener noreferrer">' + esc(photo.license) + '</a></div>';
+  }
+
+  function navigationURL(item, place) {
+    if (isTransit(item) && item.title.indexOf('→') >= 0) {
+      var departure = item.title.split('→')[0].trim();
+      place = D.places.find(function (p) { return p.name === departure || p.name.replace(/（.*?）/g, '') === departure; });
+      if (!place) return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(departure);
+    }
+    var destination = place && (place.address && !/坐标图钉/.test(place.address) ? (place.orig || place.name) + ' ' + place.address : hasCoordinates(place) ? place.lat + ',' + place.lng : place.orig || place.name);
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination || '');
   }
 
   function detailPageHTML() {
@@ -534,7 +583,7 @@
         '<div class="detail-title-row"><h2 class="d-title">' + esc(title) + '</h2>' + official + '</div>' +
         (place && place.orig && place.orig !== title ? '<button class="d-orig copy-name" data-copy-name="' + esc(place.orig) + '" aria-label="复制原名">' + esc(place.orig) + '</button>' : '') +
         (address ? '<button class="address-copy" id="btnCopy" aria-label="点击复制地址"><span class="address-icon">⌖</span><span>' + esc(address) + '</span><span class="copy-hint" aria-live="polite"></span></button>' : '') +
-        (transit && item.title.indexOf('→') >= 0 || place && (place.lat && place.lng || address) ? '<div class="detail-actions"><button class="btn-main" id="btnNav">' + (transit ? '导航至出发点' : '导航前往') + '</button></div>' : '') +
+        (transit && item.title.indexOf('→') >= 0 || place && (place.lat && place.lng || address) ? '<div class="detail-actions"><a class="btn-main" id="btnNav" href="' + esc(navigationURL(item, place)) + '">' + (transit ? '导航至出发点' : '导航前往') + '</a></div>' : '') +
         (rows.length ? '<div class="info-grid">' + rows.join('') + '</div>' : '') +
         nearbyFoodHTML(place) +
         guide(place) +
@@ -755,25 +804,12 @@
     // 返回
     if (e.target.closest('#btnBack')) { history.back(); return; }
 
-    // 导航
+    // 以普通链接交给地图或浏览器，保存当前详情用于返回恢复。
     if (e.target.closest('#btnNav')) {
-      var pl = state.detail.place;
-      var detailItem = state.detail.item;
-      if (isTransit(detailItem) && detailItem.title.indexOf('→') >= 0) {
-        var departure = detailItem.title.split('→')[0].trim();
-        var origin = D.places.find(function (p) { return p.name === departure || p.name.replace(/（.*?）/g, '') === departure; });
-        var map = origin && origin.mapUrl || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(departure);
-        window.open(map, '_blank', 'noopener');
-        return;
-      }
-      if (pl && pl.mapUrl) {
-        window.open(pl.mapUrl, '_blank', 'noopener');
-      } else if (pl && pl.lat && pl.lng) {
-        var url = 'https://www.google.com/maps/search/?api=1&query=' + pl.lat + ',' + pl.lng;
-        window.open(url, '_blank');
-      } else if (pl && pl.address) {
-        window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(pl.address), '_blank');
-      }
+      var week = app.querySelector('.week');
+      var snapshot = { hash:location.hash, scrollY:window.scrollY, weekOpen:Boolean(week && week.open), day:state.day, branch:state.branch, city:state.city, foodCat:state.foodCat, feed:state.feed, tripScroll:state.scrollY };
+      try { sessionStorage.setItem('travel-map-return', JSON.stringify(snapshot)); } catch (err) {}
+      history.replaceState(Object.assign({},history.state,{mapReturn:snapshot}), '', location.href);
       return;
     }
 
@@ -844,6 +880,24 @@
     }
   }
 
+  function restoreMapReturn() {
+    var saved = history.state && history.state.mapReturn;
+    if (!saved) { try { saved = JSON.parse(sessionStorage.getItem('travel-map-return')); } catch (err) {} }
+    if (!saved || saved.hash !== location.hash) return false;
+    var restored = Object.assign({}, history.state); delete restored.mapReturn;
+    history.replaceState(restored, '', location.href);
+    try { sessionStorage.removeItem('travel-map-return'); } catch (err) {}
+    state.day = saved.day; state.branch = saved.branch; state.city = saved.city; state.foodCat = saved.foodCat; state.feed = saved.feed; state.scrollY = saved.tripScroll;
+    render();
+    var week = app.querySelector('.week'); if (week && saved.weekOpen) week.open = true;
+    requestAnimationFrame(function () { window.scrollTo(0, saved.scrollY); });
+    return true;
+  }
+  function restoreVisiblePage() {
+    if (!restoreMapReturn() && !app.firstElementChild) render();
+  }
+  window.addEventListener('pageshow', restoreVisiblePage);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) restoreVisiblePage(); });
   initTheme();
-  render();
+  if (!restoreMapReturn()) render();
 })();
