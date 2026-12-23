@@ -670,7 +670,7 @@
       return '<section class="flight-deck ' + (who === '小猪' ? 'piggy' : 'mine') + '">' +
         '<h2>' + esc(who) + '</h2>' + flights.map(flightCardHTML).join('') + '</section>';
     }).join('');
-    return topbarHTML('flight') + '<div class="flight-list new-flight-list">' + groups + '</div>' + tabbarHTML('flight');
+    return topbarHTML('flight') + '<div class="flight-list new-flight-list">' + groups + '</div><section id="jr-guide" class="jr-guide"></section>' + tabbarHTML('flight');
   }
 
   /* ---------- 路由 & 渲染 ---------- */
@@ -712,6 +712,7 @@
     app.innerHTML = html;
     app.classList.toggle('is-detail', r.page === 'detail');
     bindAllImages(app);
+    if (r.page === 'flight' && window.renderJRGuide) window.renderJRGuide();
     if (r.page === 'detail') {
       initPhotoCarousel();
       var saved = history.state && history.state.nearbyReturn;
