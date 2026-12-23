@@ -779,3 +779,23 @@ html[data-theme="light"] .new-cover .theme-toggle { background:#f8fbf4dd; color:
 }
 .gallery-count { position:absolute; bottom:calc(70px + var(--safe-bottom)); left:50%; transform:translateX(-50%); background:#152331c9; color:#edf4fa; border-radius:100px; padding:7px 14px; font-size:13px; font-variant-numeric:tabular-nums; pointer-events:none; }
 .gallery-dialog .photo-attribution { z-index:3; bottom:calc(10px + var(--safe-bottom)); }
+
+
+/* Regional rail pass route list, displayed only in itinerary transport cards. */
+.coverage-scope{margin:5px 0 0;color:var(--ink-2);font-size:12px;line-height:1.5;text-wrap:balance}
+.has-coverage{grid-template-rows:auto auto auto}
+.has-coverage .ticket-mode{grid-row:1/4}
+.has-coverage .ticket-route{padding-bottom:9px}
+.coverage-info{grid-column:2;grid-row:3;min-width:0;display:block;margin:0 11px 10px 13px;padding:6px 9px;text-align:left;font-size:12px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--card) 58%,var(--bg-2));border:1px solid var(--gold-line);border-radius:9px;--pass-yes:#267860;--pass-yes-bg:#dceee7;--pass-no:#9a503f;--pass-no-bg:#f4e1db}
+html[data-theme=dark] .coverage-info{--pass-yes:#9edcc1;--pass-yes-bg:#28483f;--pass-no:#f5b6a6;--pass-no-bg:#503832}
+.coverage-list{min-width:0;display:grid;gap:0}
+.coverage-service{min-width:0;display:flex;align-items:center;gap:6px;min-height:27px;padding:5px 0;text-align:left}
+.coverage-service+.coverage-service{border-top:1px solid var(--hair)}
+.coverage-mark{flex:0 0 19px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;color:var(--pass-yes);background:var(--pass-yes-bg)}
+.coverage-mark.no{color:var(--pass-no);background:var(--pass-no-bg)}
+.coverage-name{min-width:0;font-weight:650;line-break:strict;word-break:normal;overflow-wrap:normal;text-wrap:balance}
+.coverage-kind{font-size:11px;color:var(--ink-2);margin-left:auto;flex:none;padding-left:5px;text-align:right}
+.transit-ticket .ticket-point{text-wrap:balance;line-break:strict;word-break:normal;overflow-wrap:normal}
+.ticket-tail{white-space:nowrap}
+.address-copy span:nth-child(2){line-break:strict;text-wrap:pretty;word-break:normal;overflow-wrap:break-word}
+@media(max-width:360px){.coverage-info{margin:0 7px 8px 8px}}

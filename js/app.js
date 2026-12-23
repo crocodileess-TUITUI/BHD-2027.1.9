@@ -214,6 +214,7 @@
     if (raw && typeof raw === 'object') {
       var arr = (raw.before || []).slice();
       arr = arr.concat(raw[state.branch] || []);
+      if(state.branch === 'B') arr = arr.concat(raw.after || []);
       return arr;
     }
     return [];
@@ -221,7 +222,7 @@
 
   /* ---------- 顶部 + 日期条 ---------- */
   function topbarHTML(activeTab) {
-    var titles = { trip: '行程', food: '餐饮', flight: '航班' };
+    var titles = { trip: '行程', food: '餐饮', flight: '交通' };
     var images = { trip: 'images/068.jpg', food: 'images/050_3.jpg', flight: 'images/airport_haneda.jpg' };
     return '<div class="topbar new-cover cover-' + activeTab + '">' +
       '<div class="cover-photo" aria-hidden="true"><img src="' + images[activeTab] + '" alt=""></div>' +
@@ -248,7 +249,7 @@
     var tabs = [
       { k: 'trip', ic: '❄', lb: '行程' },
       { k: 'food', ic: '◈', lb: '餐饮' },
-      { k: 'flight', ic: '✈', lb: '航班' }
+      { k: 'flight', ic: '✈', lb: '交通' }
     ];
     return '<div class="tabbar">' + tabs.map(function (t) {
       return '<button class="tab ' + (t.k === active ? 'active' : '') + '" data-tab="' + t.k + '">' +
@@ -289,6 +290,37 @@
     return '<svg class="commute-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + shapes[mode] + '</svg>';
   }
 
+  // Google Maps public transport, 58 time-window queries on January 9–11, 2027.
+  // The traveller confirmed the airport label. Regional pass covers JR trains in the selected area, excluding buses, subway and ropeway.
+  var railCoverage = {
+    "1.10-0": [["yes","函馆本线"],["yes","快速 AIRPORT"],["no","札幌～小樽：北大経由","巴士"]],
+    "1.10-10": [["no","7最上线"],["no","9天狗山索道线"],["no","直行9天狗山ロープウェイ線"]],
+    "1.10-12": [["yes","函馆本线"],["yes","快速 AIRPORT"],["no","7最上线","巴士"],["no","9天狗山索道线","巴士"],["no","南4山手线","巴士"],["no","札幌～小樽：円山経由","巴士"],["no","55系統","巴士"],["no","80月寒本线","巴士"],["no","南北线","地铁"],["no","札幌～小樽：北大経由","巴士"],["no","61月寒东线","巴士"]],
+    "1.10-3": [["yes","函馆本线"],["yes","快速 AIRPORT"],["no","札幌～小樽：円山経由","巴士"],["no","手65","巴士"],["no","札幌～岩内","巴士"],["no","钱函、桂冈线","巴士"],["no","札幌～小樽：北大経由","巴士"]],
+    "1.11-A-0": [["yes","紫丁香、KAMUI"],["yes","鄂霍次克"],["yes","宗谷、SAROBETSU"],["no","札幌～旭川","巴士"]],
+    "1.11-A-1": [["no","66-空港経由旭岳線"],["no","67-東川・東神楽循環線"]],
+    "1.11-A-6": [["no","旭岳缆车"]],
+    "1.11-A-7": [["no","66-空港経由旭岳線"],["no","79- 空港線（駅⇔空港）直行"],["no","76-東神楽・東川循環線"]],
+    "1.11-A-8": [["yes","紫丁香、KAMUI"],["yes","函馆本线"],["yes","鄂霍次克"],["yes","宗谷、SAROBETSU"],["no","札幌～旭川","巴士"],["no","80月寒本线","巴士"],["no","14花川南团地线","巴士"],["no","2系統","巴士"],["no","南54","巴士"],["no","南北线","地铁"],["no","东丰线","地铁"],["no","快速7","巴士"]],
+    "1.11-B-4": [["no","南北线"]],
+    "1.11-B-8": [["no","南北线"],["no","东西线"]],
+    "1.11-after-0": [["no","东西线","地铁"],["no","南北线","地铁"],["no","61系統","巴士"],["no","55系統","巴士"],["no","南54","巴士"]],
+    "1.12-3": [["yes","快速 AIRPORT"]],
+    "1.9-11": [["no","南北线","地铁"],["no","东丰线","地铁"],["no","61月寒东线","巴士"]],
+    "1.9-3": [["yes","快速 AIRPORT"]]
+  };
+  function coverageIcon(status) {
+    var yes=status==='yes';
+    return '<span class="coverage-mark '+status+'" role="img" aria-label="'+(yes?'周游券涵盖':'需另外付费')+'"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(yes?'M4 10l4 4 8-8':'M5 5l10 10M15 5L5 15')+'"/></svg></span>';
+  }
+  function coverageHTML(item) {
+    var options=railCoverage[item.uid]; if(!options)return '';
+    return '<span class="coverage-info" aria-label="札幌富良野周游券线路提示"><span class="coverage-list">'+options.map(function(opt){return '<span class="coverage-service '+opt[0]+'">'+coverageIcon(opt[0])+'<span class="coverage-name">'+ticketPointText(opt[1])+'</span>'+(opt[2]?'<span class="coverage-kind">'+esc(opt[2])+'</span>':'')+'</span>';}).join('')+'</span></span>';
+  }
+  function ticketPointText(point) {
+    var end=point.match(/[\u3400-\u9fff]{2}$/);
+    return end?esc(point.slice(0,-2))+'<span class="ticket-tail">'+esc(end[0])+'</span>':esc(point);
+  }
   function transitTicketHTML(item) {
     var note = item.transport && item.transport !== '-' ? item.transport : '';
     var mode = '交通';
@@ -296,25 +328,26 @@
     else if (/JR/.test(note) && /巴士|公交|地铁/.test(note)) mode = '换乘';
     else if (/JR/.test(note)) mode = 'JR';
     else if (/巴士|公交/.test(note)) mode = '巴士';
-    else if (/地铁/.test(note)) mode = '地铁';
+    else if (/地铁|南北线|东西线|东丰线/.test(note)) mode = '地铁';
     else if (/缆车/.test(note)) mode = '缆车';
     else if (/步行/.test(note)) mode = '步行';
     var points = item.title.split('→').map(function (part) { return part.trim(); });
     var route = points.map(function (point) {
-      return '<span class="ticket-point">' + esc(point) + '</span>';
+      return '<span class="ticket-point">' + ticketPointText(point) + '</span>';
     }).join('<span class="ticket-route-arrow" aria-hidden="true">→</span>');
     var flight = D.flights.find(function (f) { return item.action && item.action.indexOf(f.iata) !== -1; });
     var descriptor = flight ? flight.iata + (note ? ' · ' + note : '') : note;
+    var coverage = coverageHTML(item);
     return '<div class="tl-item"><button type="button" class="journal-card transit-ticket' +
-      (points.length > 2 ? ' multi-stop' : points.length === 1 ? ' one-stop' : '') +
+      (points.length > 2 ? ' multi-stop' : points.length === 1 ? ' one-stop' : '') + (coverage ? ' has-coverage coverage-B' : '') +
       '" data-uid="' + esc(item.uid) + '">' +
       '<span class="ticket-top"><span class="ticket-mode">' + transitIcon(mode) + '<span>' + mode + '</span></span>' +
       '<span class="ticket-time">' + esc(descriptor) + '</span><span class="ticket-chevron" aria-hidden="true">›</span></span>' +
-      '<span class="ticket-route">' + route + '</span></button></div>';
+      '<span class="ticket-route">' + route + '</span>' + coverage + '</button></div>';
   }
 
   function timelineItemHTML(item, idx) {
-    if (isTransit(item)) return transitTicketHTML(item);
+    if (isTransit(item) || item.uid === '1.9-11') return transitTicketHTML(item);
     var place = placeById(item.placeId);
     var photo = item.photo || (place && place.photo);
     var mode = photo ? 'journal-photo' : 'journal-text';
@@ -334,6 +367,7 @@
     return topbarHTML('trip') + daysHTML() +
       '<div class="day-head">' +
         '<div class="day-title-row"><div class="title">' + dayTitle + '</div>' + weatherSwitchHTML() + '</div>' +
+        '<div class="coverage-scope">JR PASS · 札幌—富良野 4日券</div>' +
       '</div>' +
       '<div class="timeline">' + items.map(timelineItemHTML).join('') + '</div>' +
       tabbarHTML('trip');
