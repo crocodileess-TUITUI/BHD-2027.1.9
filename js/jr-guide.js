@@ -15,7 +15,11 @@ const choices=()=>tabs('pass',[['furano','札幌—富良野'],['nobori','札幌
 const pic=(file,caption)=>`<figure><img src="images/jr-guide/${file}" alt="${escapeText(caption)}" data-jr-img="${file}" ${file.endsWith('-map.png')?`width="500" height="${file.startsWith('furano')?906:892}"`:'loading="lazy"'}><figcaption>${caption}</figcaption></figure>`;
 // Coverage maps: https://www.jrhokkaido.co.jp/global/cn/ticket/railpass/index.html
 const map=()=>`<section class="jr-map">${pic(pass+'-map.png','点击放大官方覆盖地图')}</section>`;
-const list=items=>`<ol class="jr-summary">${items.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+function stepText(value){
+ const text=String(value);const end=text.match(/[\u3400-\u9fff]{2}[。！？；，、）”」]*$/u);
+ return end?escapeText(text.slice(0,-end[0].length))+`<span class="jr-text-tail">${escapeText(end[0])}</span>`:escapeText(text);
+}
+const list=items=>`<ol class="jr-summary">${items.map(x=>`<li>${stepText(x)}</li>`).join('')}</ol>`;
 const onlineSteps=[['选择语言','在机器右上角选择简体中文。'],['领取预订车票','点击「领取预订的车票」。'],['选择预订系统','选择 JR东日本在线预订系统。'],['选择领取方式','按订单指示使用购票信用卡、二维码或取票代码。'],['核对预订内容','找到要领取的铁路周游券指定席订单，核对日期、时刻、列车。'],['确认并领取','核对详情，按照机器提示放入相关旅客的实体周游券，确认出票。'],['领取指定席券','拿回周游券及指定席券，确认车厢与座位号。']];
 const onsiteSteps=[['选择语言','在售票机右上角选择简体中文。'],['选择指定座席','点击「指定座席」。'],['用优惠票券预订','选择「使用优惠车票・回数券预订指定座席」。'],['放入实体周游券','按照机器指示逐张插入周游券；官方操作图中单次最多4张，请以机器提示为准。'],['输入乘车信息','选择出发站、到达站、乘车日期、时刻和人数。'],['选择车次与座位','核对区间、车次，选择有空位的指定席并确认。'],['领取指定席券','取回周游券和新签发的指定席券，核对票面。']];
 // Machine diagrams: https://www.jrhokkaido.co.jp/global/pdf/cn-railpass-machine.pdf
@@ -24,7 +28,7 @@ function buy(){
  const price=pass==='furano'?'¥11,000':'¥10,000';
  const selectedWay=buyWay||'official';
  const bookingLink='<a class="jr-action-link jr-book-link" href="https://www.eki-net.com/en/jreast-train-reservation/Top/Index" target="_blank" rel="noopener">打开 JR 官方订票系统 ↗</a>';
- const description=pass==='furano'?'覆盖新千岁机场、札幌、小樽与旭川；适合1月11日旭岳行程的JR部分。':'覆盖新千岁机场、札幌、小樽与登别方向；札幌—旭川区间需另购车票。';
+ const description=pass==='furano'?'覆盖新千岁机场、札幌、小樽及旭川，适合1月11日旭岳行程中的JR路段。':'覆盖新千岁机场、札幌、小樽与登别方向；札幌—旭川区间需另购车票。';
  const steps=selectedWay==='official'?['进入 JR 东日本在线预订系统，注册账号或登录。','选择当前区域券、2位成人、使用开始日1月9日，确认1月12日到期。按护照填写旅客资料。','用系统支持的信用卡完成付款，保存预约邮件及取票凭证。','需要指定席时，选择实际乘车日、区间、班次及座位；乘车前一个月10:00起开放，最晚发车前6分钟。','抵达后领取实体周游券及预约的指定席票，留出取票时间。']:['在 Klook、携程等平台选择当前区域4日券，确认2位成人及1月9日开始使用。','按两人的护照姓名填写资料并付款，保存电子或纸质兑换证。','需要指定席时，可在 JR 在线系统使用其他渠道购买的周游券预约；最迟乘车前两日23:50预约、前一日21:00前领取。','抵达后凭有效护照和兑换证换取实体周游券，必要时现场免费划位。'];
  return `<h3>购买周游券</h3><section class="jr-buy-stage"><h4>选择券种</h4>${choices()}<div class="jr-pass-info jr-buy-card"><div class="jr-buy-summary"><strong>${passes[pass]}</strong><span class="jr-price">${price} / 成人</span><p>${description}</p><div class="jr-date-range"><span>1月9日启用</span><span aria-hidden="true">→</span><span>1月12日到期</span></div></div>${map()}</div></section><section class="jr-buy-stage"><h4>选择购买渠道</h4>${tabs('buy',[['official','官网购买'],['agency','第三方购买']],selectedWay)}${selectedWay==='official'?bookingLink:''}<div class="jr-buy-steps"><h4>${selectedWay==='official'?'官网购买步骤':'第三方购买步骤'}</h4>${list(steps)}</div></section>`;
 }
@@ -74,7 +78,7 @@ const faqItems=[
  ['预约的指定席什么时候取票？',[
   ['官网购买周游券','乘车当天也可领取当日座位券，需在发车前完成实体券及指定席券的领取，并预留进站和找站台的时间。'],
   ['第三方购买周游券','在相应班次乘车日前一天21:00前领取，逾期座位预约自动取消且不收取取消手续费；实体周游券的资格不因此取消。多趟行程应在最早一趟的截止时间前取齐，并核对后续各趟预约。'],
-  ['实际操作','抵达后建议在JR人工窗口把符合条件的后续预约一并领出，避免临近出发才排队。']],[['JR预约及取票规则',eastReceive],['北海道在线预订',reserve]]],
+  ['实际操作','抵达后建议在JR人工窗口一次领取符合条件的后续预约，避免临出发才排队。']],[['JR预约及取票规则',eastReceive],['北海道在线预订',reserve]]],
  ['现场的取票流程怎么走？',[
   ['人工窗口','同行者一同前往，出示全员有效护照原件、周游券兑换证或官网订单、指定席预约确认邮件/取票信息。工作人员先办理实体周游券，再核对预约并领取指定席券。'],
   ['官网订单的机器领取','在机场或札幌站合适的护照读取机领取实体周游券；使用支持预订取票的指定席售票机，再领取官网购买的周游券附随座位券。'],
@@ -94,7 +98,7 @@ const faqItems=[
  ['快速 Airport、道内特急和普通车是什么？',[
   ['Airport 快速','主要往返新千岁机场—札幌，部分班次延伸至小樽。4号车厢指定席，其余自由席。'],
   ['道内特急','本次主要是札幌—旭川 Kamui / Lilac，全车指定席，应先划位。'],
-  ['普通列车','停站较多，例如札幌—钱函—小樽，一般无需预约。']],[['Airport 指南',airport],['列车类型与乘车规则','https://www.jrhokkaido.co.jp/global/cn/ticket/usage/index.html']]],
+  ['普通列车','沿途停站较多，如札幌—钱函—小樽，通常无需预约。']],[['Airport 指南',airport],['列车类型与乘车规则','https://www.jrhokkaido.co.jp/global/cn/ticket/usage/index.html']]],
  ['不预约指定席，能直接持周游券上车吗？',[
   ['自由席列车','在周游券有效区域内，普通列车及快速 Airport 自由席可直接进站乘坐。'],
   ['全车指定席特急','自2026年3月14日起，北海道内特急全部采用指定席。札幌—旭川的 Kamui / Lilac 应在乘车前办理普通车指定席，适用的富良野区域券可免费划位。'],
@@ -106,7 +110,7 @@ const faqItems=[
   ['1月11日 · 旭川 → 旭岳','这一段没有可乘的JR列车或免费JR接驳巴士。应乘旭川电气轨道66路巴士，经东神乐町、旭川机场及东川町前往旭岳，车费和缆车费另付。']],[['Airport 及停靠站',airport],['旭岳66路','https://www.asahikawa-denkikidou.jp/asahidaek_line/'],['区域券规则',official]]],
  ['本次哪些列车建议提前预约指定席？',[
   ['1月11日 · 札幌 ↔ 旭川','去旭岳分支时，Kamui（カムイ）/ Lilac（ライラック）特急往返均建议提前划位。札幌—富良野区域券覆盖该段，可以免费预约普通车指定席；札幌—登别区域券不能覆盖旭川。'],
-  ['办理方式','可按购买渠道对应的网上预约期限操作；也可在实体周游券领取后到指定席售票机或人工窗口选择日期、班次及座位。'],
+  ['办理方式','按购买渠道的网上预约期限办理，也可领取实体周游券后，在指定席售票机或人工窗口选择乘车日期、班次及座位。'],
   ['机场及小樽','本次 Airport 快速的4号车厢仅在希望乘坐指定席时预约；普通列车和快速自由席不需要。']],[['道内特急乘车规则','https://www.jrhokkaido.co.jp/global/cn/ticket/usage/usage03.html'],['区域券覆盖范围',official],['网上预约',reserve]]],
  ['遇到暴雪停运，改签要另外付费吗？',[
   ['区域券有效期及范围内','如果原车停运，可持周游券与原指定席券到JR窗口询问后续班次，普通车指定席重新预约通常无需另外付费，具体座位要看余量。'],
@@ -140,9 +144,16 @@ const faqGroups=[
 ];
 function faq(){
  const questions=new Map(faqItems.map(item=>[item[0],item[1]]));
- return `<h3>常见问题与注意事项</h3><div class="jr-faq">${faqGroups.map(([title,items])=>`<section class="jr-faq-group"><h4>${title}</h4>${items.map(q=>`<details><summary>${q}</summary><div class="jr-faq-answer">${questions.get(q).map(([heading,body])=>`<section class="jr-faq-part"><h4>${heading}</h4><p>${body}</p></section>`).join('')}</div></details>`).join('')}</section>`).join('')}</div>`;
+ const groups=faqGroups.map(([title,items])=>{
+  const rows=items.map(q=>{
+   const answer=questions.get(q).map(([heading,body])=>`<section class="jr-faq-part"><h4>${heading}</h4><p>${stepText(body)}</p></section>`).join('');
+   return `<details class="jr-faq-question"><summary><span>${stepText(q)}</span><i class="jr-faq-chevron" aria-hidden="true"></i></summary><div class="jr-faq-answer">${answer}</div></details>`;
+  }).join('');
+  return `<section class="jr-faq-group"><h4 class="jr-faq-label"><span>${title}</span><small>${items.length} 个问题</small></h4><div class="jr-faq-items">${rows}</div></section>`;
+ }).join('');
+ return `<h3>常见问题与注意事项</h3><div class="jr-faq">${groups}</div>`;
 }
-function render(scroll=false){const container=root();if(!container)return;let html;if(panel==='home')html=`<div class="jr-intro"><div class="jr-kicker">RAIL PASS</div><h2>JR PASS 使用指南</h2><p>札幌—富良野 / 札幌—登别 · 4日区域券</p>${entry('buy','train','购买周游券','官网与第三方购买步骤')}${entry('pickup','train','取票及预约','实体券领取、网上预约和现场划位')}${entry('faq','train','常见问题与注意事项','乘车、预约、退改与交通线路')}</div>`;else{const body={buy,pickup,faq}[panel]();html=`<div class="jr-panel"><div class="jr-top"><button data-jr-panel="home">〈 返回</button><span>JR PASS</span></div>${body}</div>`;}container.innerHTML=html;if(scroll)container.scrollIntoView({behavior:'smooth',block:'start'});}
+function render(scroll=false){const container=root();if(!container)return;let html;if(panel==='home')html=`<div class="jr-intro"><div class="jr-kicker">RAIL PASS</div><h2>JR PASS 使用指南</h2><p>札幌—富良野 / 札幌—登别 · 4日区域券</p>${entry('buy','train','购买周游券','官网与第三方购买步骤')}${entry('pickup','train','取票及预约','实体券领取、网上预约和现场划位')}${entry('faq','train','常见问题与注意事项','乘车、预约、退改与交通线路')}</div>`;else{const body={buy,pickup,faq}[panel]();html=`<div class="jr-panel"><div class="jr-top"><button class="jr-back-button" data-jr-panel="home" aria-label="返回 JR PASS 使用指南"><span class="jr-back-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></span><span>返回</span></button><span class="jr-wordmark"><span class="jr-wordmark-icon">${icons.train}</span><span class="jr-wordmark-text"><b>JR</b><small>PASS</small></span></span></div>${body}</div>`;}container.innerHTML=html;container.querySelectorAll('p,li,summary,figcaption,.jr-place-hours').forEach(el=>{if(el.childNodes.length===1&&el.firstChild.nodeType===Node.TEXT_NODE)el.innerHTML=stepText(el.textContent);});if(scroll)container.scrollIntoView({behavior:'smooth',block:'start'});}
 window.renderJRGuide=render;
 document.addEventListener('click',e=>{const b=e.target.closest('#jr-guide [data-jr-panel],#jr-guide [data-jr-tab],#jr-guide [data-jr-img]');if(!b)return;if(b.dataset.jrImg){const d=document.createElement('dialog');d.innerHTML=`<button aria-label="关闭">×</button><img src="${b.src}" alt="${escapeText(b.alt)}">`;const y=window.scrollY;root().appendChild(d);d.showModal();d.onclick=()=>d.close();d.onclose=()=>{d.remove();window.scrollTo(0,y);};return;}if(b.dataset.jrPanel){panel=b.dataset.jrPanel;render(true);return;}if(b.dataset.jrTab){const [key,value]=b.dataset.jrTab.split(':');if(key==='pass')pass=value;else if(key==='buy')buyWay=value;else if(key==='pickup')pickupTab=value;else if(key==='booking')bookingStage=value;else if(key==='loc')locationChoice=value;else if(key==='voucher')voucher=value;render();if(key==='pickup'||key==='booking'){const detail=root().querySelector('.jr-operation-detail');if(detail&&detail.getBoundingClientRect().top<0)detail.scrollIntoView({block:'start',behavior:'smooth'});}}});
 })();

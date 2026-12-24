@@ -782,7 +782,6 @@ html[data-theme="light"] .new-cover .theme-toggle { background:#f8fbf4dd; color:
 
 
 /* Regional rail pass route list, displayed only in itinerary transport cards. */
-.coverage-scope{margin:5px 0 0;color:var(--ink-2);font-size:12px;line-height:1.5;text-wrap:balance}
 .has-coverage{grid-template-rows:auto auto auto}
 .has-coverage .ticket-mode{grid-row:1/4}
 .has-coverage .ticket-route{padding-bottom:9px}
@@ -797,5 +796,30 @@ html[data-theme=dark] .coverage-info{--pass-yes:#9edcc1;--pass-yes-bg:#28483f;--
 .coverage-kind{font-size:11px;color:var(--ink-2);margin-left:auto;flex:none;padding-left:5px;text-align:right}
 .transit-ticket .ticket-point{text-wrap:balance;line-break:strict;word-break:normal;overflow-wrap:normal}
 .ticket-tail{white-space:nowrap}
-.address-copy span:nth-child(2){line-break:strict;text-wrap:pretty;word-break:normal;overflow-wrap:break-word}
+.address-copy span:nth-child(2){line-break:strict;text-wrap:wrap;word-break:normal;overflow-wrap:break-word}
 @media(max-width:360px){.coverage-info{margin:0 7px 8px 8px}}
+
+/* Preserve normal mobile line filling and prevent iOS automatic text inflation. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* Shared detail ticket: four actual flights and local times. */
+.detail-flight-card{--df-accent:#4b7eab;--df-tint:#e5eff7;--df-accent-ink:#2d5d88;margin:18px 0 22px;overflow:hidden;background:var(--card);border:1px solid var(--hair);border-radius:17px;color:var(--ink)}
+.detail-flight-card.piggy{--df-accent:#bf9252;--df-tint:#f4ead7;--df-accent-ink:#785522}
+html[data-theme=dark] .detail-flight-card{--df-accent:#9bc6eb;--df-tint:#2d465c;--df-accent-ink:#b8d9f3}
+html[data-theme=dark] .detail-flight-card.piggy{--df-accent:#d4ac6d;--df-tint:#4c4030;--df-accent-ink:#efc98e}
+.df-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:15px 16px 11px}.df-identity,.df-meta{display:flex;flex-direction:column;gap:3px;min-width:0}.df-meta{align-items:flex-end;text-align:right;color:var(--ink-2);font-size:11px}.df-identity strong{font-size:23px;line-height:1.1;font-weight:750;letter-spacing:.015em}.df-carrier{font-size:12px;color:var(--df-accent-ink);font-weight:650}.df-person{font-size:12px;font-weight:700;color:var(--df-accent-ink)}.df-route{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:10px;padding:15px 16px 17px}.df-end{display:flex;flex-direction:column;gap:4px;min-width:0}.df-end strong{font-size:clamp(27px,7.8vw,36px);font-weight:750;letter-spacing:-.035em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}.df-end-label{font-size:11px;color:var(--ink-3)}.df-station{font-size:13px;font-weight:650;color:var(--ink-2);text-wrap:balance;word-break:normal;line-break:strict}.df-arrive{text-align:right}.df-middle{text-align:center;color:var(--df-accent-ink);font-size:11px;line-height:1.4}.df-line{display:flex;align-items:center;gap:4px;margin:5px 0}.df-line i{height:1px;background:var(--df-accent);flex:1;opacity:.6}.df-line .commute-icon{width:16px;height:16px;flex:0 0 16px;color:var(--df-accent-ink)}
+/* B: lightly colored ticket stub and horizontal departure/arrival. */
+.df-header{background:var(--df-tint);border-bottom:1px dashed var(--df-accent);padding:15px 16px}.df-identity strong{font-size:26px;color:var(--df-accent-ink)}.df-meta{gap:6px}.df-route{padding-top:18px;padding-bottom:20px}
+
+@media(max-width:360px){.df-header,.df-route{padding-inline:12px}.df-route{grid-template-columns:minmax(0,1fr) 49px minmax(0,1fr);gap:6px}.df-end strong{font-size:26px}.df-station{font-size:12px}.df-identity strong{font-size:20px}.df-meta{font-size:10px}}
+
+/* 景点卡片：双行信息与编号对齐。 */
+.journal-photo .journal-copy{padding:0 16px 14px;column-gap:10px;row-gap:3px;align-content:end;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;background:linear-gradient(180deg,transparent 30%,#10243b25 47%,#0b1829e8 100%)}
+.journal-photo .journal-label strong{font-size:clamp(15px,4.4vw,19px);line-height:1.35;overflow-wrap:normal;word-break:normal;line-break:strict;text-wrap:balance;color:#fff}
+.journal-photo .journal-meta{font-size:12px;line-height:1.4;overflow-wrap:normal;word-break:normal;line-break:strict;color:#dcebf8}
+.journal-photo .journal-arrow{align-self:center;margin:0 0 2px;font-size:20px}
+.journal-photo .journal-copy{column-gap:12px}
+.journal-photo .journal-number{grid-row:1/3;align-self:stretch;display:grid;place-items:center;padding:0 12px 0 0;background:none;border-radius:0;border-right:1px solid #b9d4e56b;color:#c4dcf0;font-size:23px;font-weight:600;letter-spacing:-.06em}
+.journal-photo .journal-label strong{font-weight:650;letter-spacing:.018em}
+.journal-photo .journal-meta{color:#c3d7e8}
+@media(max-width:360px){.journal-photo .journal-copy{padding-inline:12px;column-gap:7px}.journal-photo .journal-meta{font-size:11px}.journal-photo .journal-number{font-size:20px;padding-right:8px}}

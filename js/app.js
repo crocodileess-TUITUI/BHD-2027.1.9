@@ -293,21 +293,21 @@
   // Google Maps public transport, 58 time-window queries on January 9–11, 2027.
   // The traveller confirmed the airport label. Regional pass covers JR trains in the selected area, excluding buses, subway and ropeway.
   var railCoverage = {
-    "1.10-0": [["yes","函馆本线"],["yes","快速 AIRPORT"],["no","札幌～小樽：北大経由","巴士"]],
-    "1.10-10": [["no","7最上线"],["no","9天狗山索道线"],["no","直行9天狗山ロープウェイ線"]],
-    "1.10-12": [["yes","函馆本线"],["yes","快速 AIRPORT"],["no","7最上线","巴士"],["no","9天狗山索道线","巴士"],["no","南4山手线","巴士"],["no","札幌～小樽：円山経由","巴士"],["no","55系統","巴士"],["no","80月寒本线","巴士"],["no","南北线","地铁"],["no","札幌～小樽：北大経由","巴士"],["no","61月寒东线","巴士"]],
-    "1.10-3": [["yes","函馆本线"],["yes","快速 AIRPORT"],["no","札幌～小樽：円山経由","巴士"],["no","手65","巴士"],["no","札幌～岩内","巴士"],["no","钱函、桂冈线","巴士"],["no","札幌～小樽：北大経由","巴士"]],
-    "1.11-A-0": [["yes","紫丁香、KAMUI"],["yes","鄂霍次克"],["yes","宗谷、SAROBETSU"],["no","札幌～旭川","巴士"]],
-    "1.11-A-1": [["no","66-空港経由旭岳線"],["no","67-東川・東神楽循環線"]],
-    "1.11-A-6": [["no","旭岳缆车"]],
-    "1.11-A-7": [["no","66-空港経由旭岳線"],["no","79- 空港線（駅⇔空港）直行"],["no","76-東神楽・東川循環線"]],
-    "1.11-A-8": [["yes","紫丁香、KAMUI"],["yes","函馆本线"],["yes","鄂霍次克"],["yes","宗谷、SAROBETSU"],["no","札幌～旭川","巴士"],["no","80月寒本线","巴士"],["no","14花川南团地线","巴士"],["no","2系統","巴士"],["no","南54","巴士"],["no","南北线","地铁"],["no","东丰线","地铁"],["no","快速7","巴士"]],
-    "1.11-B-4": [["no","南北线"]],
-    "1.11-B-8": [["no","南北线"],["no","东西线"]],
+    "1.10-0": [["yes","函馆本线","JR"],["yes","快速 AIRPORT","JR"],["no","札幌～小樽：北大経由","巴士"]],
+    "1.10-10": [["no","7最上线","巴士"],["no","9天狗山索道线","巴士"],["no","直行9天狗山ロープウェイ線","巴士"]],
+    "1.10-12": [["yes","函馆本线","JR"],["yes","快速 AIRPORT","JR"],["no","7最上线","巴士"],["no","9天狗山索道线","巴士"],["no","南4山手线","巴士"],["no","札幌～小樽：円山経由","巴士"],["no","55系統","巴士"],["no","80月寒本线","巴士"],["no","南北线","地铁"],["no","札幌～小樽：北大経由","巴士"],["no","61月寒东线","巴士"]],
+    "1.10-3": [["yes","函馆本线","JR"],["yes","快速 AIRPORT","JR"],["no","札幌～小樽：円山経由","巴士"],["no","手65","巴士"],["no","札幌～岩内","巴士"],["no","钱函、桂冈线","巴士"],["no","札幌～小樽：北大経由","巴士"]],
+    "1.11-A-0": [["yes","紫丁香、KAMUI","JR"],["yes","鄂霍次克","JR"],["yes","宗谷、SAROBETSU","JR"],["no","札幌～旭川","巴士"]],
+    "1.11-A-1": [["no","66-空港経由旭岳線","巴士"],["no","67-東川・東神楽循環線","巴士"]],
+    "1.11-A-6": [["no","旭岳缆车","缆车"]],
+    "1.11-A-7": [["no","66-空港経由旭岳線","巴士"],["no","79- 空港線（駅⇔空港）直行","巴士"],["no","76-東神楽・東川循環線","巴士"]],
+    "1.11-A-8": [["yes","紫丁香、KAMUI","JR"],["yes","函馆本线","JR"],["yes","鄂霍次克","JR"],["yes","宗谷、SAROBETSU","JR"],["no","札幌～旭川","巴士"],["no","80月寒本线","巴士"],["no","14花川南团地线","巴士"],["no","2系統","巴士"],["no","南54","巴士"],["no","南北线","地铁"],["no","东丰线","地铁"],["no","快速7","巴士"]],
+    "1.11-B-4": [["no","南北线","地铁"]],
+    "1.11-B-8": [["no","南北线","地铁"],["no","东西线","地铁"]],
     "1.11-after-0": [["no","东西线","地铁"],["no","南北线","地铁"],["no","61系統","巴士"],["no","55系統","巴士"],["no","南54","巴士"]],
-    "1.12-3": [["yes","快速 AIRPORT"]],
+    "1.12-3": [["yes","快速 AIRPORT","JR"]],
     "1.9-11": [["no","南北线","地铁"],["no","东丰线","地铁"],["no","61月寒东线","巴士"]],
-    "1.9-3": [["yes","快速 AIRPORT"]]
+    "1.9-3": [["yes","快速 AIRPORT","JR"]]
   };
   function coverageIcon(status) {
     var yes=status==='yes';
@@ -352,11 +352,13 @@
     var photo = item.photo || (place && place.photo);
     var mode = photo ? 'journal-photo' : 'journal-text';
     var image = photo ? '<img class="journal-image" data-src="' + esc(localPhotoPath(photo)) + '" alt="">' : '';
-    var transport = item.transport && item.transport !== '-' ? '<span class="journal-meta">' + esc(item.transport) + '</span>' : '';
+    var transportText = item.transport && item.transport !== '-' ? item.transport : '';
+    if (photo) transportText = transportText.replace(/^步行(\d+(?:[-–]\d+)?)分（([^）]+)）/, '步行 $1 分钟 · $2');
+    var transport = transportText ? '<span class="journal-meta">' + ticketPointText(transportText) + '</span>' : '';
     return '<div class="tl-item"><button type="button" class="journal-card ' + mode + '" data-uid="' + esc(item.uid) + '">' +
       image + '<span class="journal-copy">' +
       '<span class="journal-number" aria-hidden="true">' + String(idx + 1).padStart(2, '0') + '</span>' +
-      '<span class="journal-label"><strong>' + esc(item.title) + '</strong>' + transport + '</span>' +
+      '<span class="journal-label"><strong>' + ticketPointText(item.title) + '</strong>' + transport + '</span>' +
       '<span class="journal-arrow" aria-hidden="true">›</span></span></button></div>';
   }
 
@@ -367,7 +369,6 @@
     return topbarHTML('trip') + daysHTML() +
       '<div class="day-head">' +
         '<div class="day-title-row"><div class="title">' + dayTitle + '</div>' + weatherSwitchHTML() + '</div>' +
-        '<div class="coverage-scope">JR PASS · 札幌—富良野 4日券</div>' +
       '</div>' +
       '<div class="timeline">' + items.map(timelineItemHTML).join('') + '</div>' +
       tabbarHTML('trip');
@@ -571,13 +572,30 @@
       '" target="_blank" rel="noopener noreferrer">' + esc(photo.license) + '</a></div>';
   }
 
+  function terminalDestination(item) {
+    var last = item.title.split('→').pop().trim();
+    var aliases = {
+      '小樽站':'JR Otaru Station, Inaho, Otaru, Hokkaido',
+      '旭川站':'Asahikawa Station, Hokkaido',
+      '旭岳':'Asahidake Ropeway, Higashikawa, Hokkaido',
+      '行李直接寄存三井花园':'三井花园饭店札幌',
+      '三井花园饭店入住':'三井花园饭店札幌',
+      '东京羽田T2':'Haneda Airport Terminal 2, Tokyo, Japan',
+      '香港T1':'Hong Kong International Airport Terminal 1',
+      '新千岁':'新千岁机场'
+    };
+    return aliases[last] || last;
+  }
   function navigationURL(item, place) {
+    var destination;
     if (isTransit(item) && item.title.indexOf('→') >= 0) {
-      var departure = item.title.split('→')[0].trim();
-      place = D.places.find(function (p) { return p.name === departure || p.name.replace(/（.*?）/g, '') === departure; });
-      if (!place) return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(departure);
+      var terminal = terminalDestination(item);
+      place = D.places.find(function (p) { return p.name === terminal; });
+      if (!place) destination = terminal;
     }
-    var destination = place && (place.address && !/坐标图钉/.test(place.address) ? (place.orig || place.name) + ' ' + place.address : hasCoordinates(place) ? place.lat + ',' + place.lng : place.orig || place.name);
+    if (!destination && place) {
+      destination = place.address && !/坐标图钉/.test(place.address) ? (place.orig || place.name) + ' ' + place.address : hasCoordinates(place) ? place.lat + ',' + place.lng : place.orig || place.name;
+    }
     return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination || '');
   }
 
@@ -594,13 +612,16 @@
     // 原始地址与城市明显冲突时不展示，保留原始数据供核对。
     if (place && /千岁/.test(place.area || '') && /Sapporo|札幌/i.test(address)) address = '';
     var note = (place && place.note) || item.note || '';
+    var detailFlight = D.flights.find(function(f){return item.action && item.action.indexOf(f.iata) !== -1;});
     var rows = [];
     function row(label, value) {
       if (value && value !== '-') rows.push('<div class="info-row"><span class="k">' + label + '</span><span class="v">' + esc(value) + '</span></div>');
     }
-    row('Tips', note);
-    if (transit || !place) row('安排', item.action);
-    if (transit || !place) row('交通', item.transport);
+    if (!detailFlight) {
+      row('Tips', note);
+      if (transit || !place) row('安排', item.action);
+      if (transit || !place) row('交通', item.transport);
+    }
     if (place) { var timetable=hours(place);
       if(timetable) rows.push('<div class="info-row"><span class="k">营业</span><div class="hours" data-hours="'+place.id+'">'+timetable+'</div></div>');
       var menu = menuRow(place);
@@ -617,7 +638,8 @@
         '<div class="detail-title-row"><h2 class="d-title">' + esc(title) + '</h2>' + official + '</div>' +
         (place && place.orig && place.orig !== title ? '<button class="d-orig copy-name" data-copy-name="' + esc(place.orig) + '" aria-label="复制原名">' + esc(place.orig) + '</button>' : '') +
         (address ? '<button class="address-copy" id="btnCopy" aria-label="点击复制地址"><span class="address-icon">⌖</span><span>' + esc(address) + '</span><span class="copy-hint" aria-live="polite"></span></button>' : '') +
-        (transit && item.title.indexOf('→') >= 0 || place && (place.lat && place.lng || address) ? '<div class="detail-actions"><a class="btn-main" id="btnNav" href="' + esc(navigationURL(item, place)) + '">' + (transit ? '导航至出发点' : '导航前往') + '</a></div>' : '') +
+        (transit && item.title.indexOf('→') >= 0 || place && (place.lat && place.lng || address) ? '<div class="detail-actions"><a class="btn-main" id="btnNav" href="' + esc(navigationURL(item, place)) + '">' + (transit && item.title.indexOf('→') >= 0 ? '导航至终点站' : '导航前往') + '</a></div>' : '') +
+        (detailFlight ? detailFlightHTML(detailFlight) : '') +
         (rows.length ? '<div class="info-grid">' + rows.join('') + '</div>' : '') +
         nearbyFoodHTML(place) +
         guide(place) +
@@ -682,6 +704,20 @@
     var diff = m(f.arrTime) - arrOffset * 60 - (m(f.depTime) - depOffset * 60);
     if (diff < 0) diff += 1440;
     return Math.floor(diff / 60) + 'h' + (diff % 60 ? (diff % 60) + 'm' : '');
+  }
+  function detailFlightHTML(f) {
+    var date = f.date.split('-');
+    var dateText = Number(date[1]) + '月' + Number(date[2]) + '日 ' + (f.dateLabel.split(' ')[1] || '');
+    var direction = f.key.indexOf('out') !== -1 ? '去程' : '返程';
+    var carrier = f.iata.indexOf('HB') === 0 ? '大湾区航空' : '北海道航空';
+    var icon = transitIcon('航班');
+    return '<section class="detail-flight-card '+(f.who==='我'?'mine':'piggy')+'" aria-label="航班信息">'+
+      '<div class="df-header"><div class="df-identity"><span class="df-carrier">'+esc(carrier)+'</span><strong>'+esc(f.iata)+'</strong></div>'+
+      '<div class="df-meta"><span class="df-person">'+esc(f.who)+'</span><span>'+esc(dateText)+' · '+direction+'</span></div></div>'+
+      '<div class="df-route"><div class="df-end df-depart"><span class="df-end-label">出发</span><strong>'+esc(f.depTime)+'</strong><span class="df-station">'+ticketPointText(f.dep)+'</span></div>'+
+      '<div class="df-middle"><span>'+esc(durText(f))+'</span><div class="df-line"><i></i>'+icon+'<i></i></div><span>直飞</span></div>'+
+      '<div class="df-end df-arrive"><span class="df-end-label">抵达</span><strong>'+esc(f.arrTime)+'</strong><span class="df-station">'+ticketPointText(f.arr)+'</span></div></div>'+
+      '</section>';
   }
   function flightCardHTML(f) {
     var mine = f.who === '我';
